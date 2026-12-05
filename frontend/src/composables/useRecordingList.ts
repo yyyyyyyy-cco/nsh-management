@@ -140,11 +140,22 @@ export function useRecordingList(props: { scheduleId: number }) {
   }
 
   async function onSubmit(row: Recording) {
-    if (!editingUrl.value.trim()) {
+    const text = editingUrl.value.trim()
+    if (!text) {
       ElMessage.warning('请输入录屏链接')
       return
     }
-    await submitRecording(props.scheduleId, row.id, editingUrl.value.trim())
+    // 支持直接粘贴平台分享文案（标题 + 链接混合），自动提取其中链接（与后端同口径）
+    const link = text.match(/https?:\/\/[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+/)?.[0]
+    if (!link) {
+      ElMessage.warning('未识别到有效链接（需包含 http:// 或 https:// 开头的链接）')
+      return
+    }
+    if (link.length > 512) {
+      ElMessage.warning('录屏链接过长（最多 512 字符）')
+      return
+    }
+    await submitRecording(props.scheduleId, row.id, link)
     ElMessage.success('提交成功')
     editingId.value = null
     load()

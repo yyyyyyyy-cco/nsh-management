@@ -230,3 +230,4 @@ npm --prefix frontend run build:only -- --emptyOutDir=false
 | 2026-12-05 | 出勤「导入成员」「导入替补成员」弹窗新增职业筛选（主职业或副职业命中，与常驻库列表口径一致）；导入成员弹窗搜索框与职业筛选并排、窄屏折行；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 |
 | 2026-12-05 | 常驻表编辑弹窗增加未保存提醒：编辑后显示「未保存」标签，关闭弹窗（X/遮罩/取消）时二次确认（放弃改动/继续编辑）；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 |
 | 2026-12-05 | 出勤库取消 60 人上限（用户需求）：统计条去掉「缺口（60 人上限）」项，只显示总人数/正常/请假；导入成员/替补/补人不再受人数拦截；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 |
+| 2026-12-05 | 录屏链接输入支持粘贴平台分享文案：提交前自动提取其中的 http/https 链接（无链接或超长给出提示），输入框占位改为「粘贴录屏链接或分享文案」；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 |
