@@ -5,7 +5,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.attendance import AttendanceRecord
 from app.models.member import Member
-from app.services.attendance_service import check_normal_capacity
 from app.services.schedule_service import get_schedule
 
 
@@ -36,7 +35,6 @@ async def import_formal(session: AsyncSession, guild_id: int, schedule_id: int) 
         .all()
     )
     new_members = [m for m in formal_members if m.id not in imported_ids]
-    await check_normal_capacity(session, schedule_id, len(new_members))
     for member in new_members:
         session.add(
             AttendanceRecord(
@@ -90,7 +88,6 @@ async def import_members(session: AsyncSession, guild_id: int, schedule_id: int,
         .all()
     )
     new_members = [m for m in members if m.id not in imported_ids]
-    await check_normal_capacity(session, schedule_id, len(new_members))
     for member in new_members:
         session.add(
             AttendanceRecord(
@@ -125,7 +122,6 @@ async def import_substitutes(session: AsyncSession, guild_id: int, schedule_id: 
         .all()
     )
     new_members = [m for m in members if m.id not in imported_ids]
-    await check_normal_capacity(session, schedule_id, len(new_members))
     for member in new_members:
         session.add(
             AttendanceRecord(

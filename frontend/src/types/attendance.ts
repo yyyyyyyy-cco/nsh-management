@@ -17,7 +17,6 @@ export interface AttendanceStats {
   total: number
   normal_count: number
   leave_count: number
-  gap: number
 }
 
 export interface AttendanceList {
