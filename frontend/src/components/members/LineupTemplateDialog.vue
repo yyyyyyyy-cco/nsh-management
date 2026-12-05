@@ -1,9 +1,19 @@
 <!-- 常驻表编辑：每个位置设置首发与替补；导入时首发缺席自动上替补。 -->
 <template>
-  <el-dialog v-model="visible" title="编辑常驻表" width="min(920px, 96vw)" append-to-body :close-on-click-modal="false">
-    <p class="dialog-tip">
-      每个位置可设首发与替补：导入时首发不在本场出勤库则自动上替补；同一成员可出现在多个位置，导入时按顺序去重。下拉框内可点选职业，或输入姓名/职业快速筛选。
-    </p>
+  <el-dialog
+    v-model="visible"
+    title="编辑常驻表"
+    width="min(920px, 96vw)"
+    append-to-body
+    :close-on-click-modal="false"
+    :before-close="requestClose"
+  >
+    <div class="tip-row">
+      <p class="dialog-tip">
+        每个位置可设首发与替补：导入时首发不在本场出勤库则自动上替补；同一成员可出现在多个位置，导入时按顺序去重。下拉框内可点选职业，或输入姓名/职业快速筛选。
+      </p>
+      <el-tag v-if="dirty" type="warning" effect="light" size="small" class="dirty-tag">未保存</el-tag>
+    </div>
 
     <SkeletonTable v-if="loading" variant="table" :rows="6" />
     <EmptyState v-else-if="!members.length" description="常驻库暂无成员" :image-size="72" />
@@ -39,7 +49,7 @@
 
     <template #footer>
       <el-button :icon="Download" :loading="exporting" :disabled="loading" @click="onExportImage">导出图片</el-button>
-      <el-button @click="visible = false">取消</el-button>
+      <el-button @click="requestClose()">取消</el-button>
       <el-button type="primary" :loading="saving" @click="onSave">保存常驻表</el-button>
     </template>
   </el-dialog>
@@ -47,7 +57,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { Download } from '@element-plus/icons-vue'
 
 import {
@@ -69,6 +79,8 @@ const emit = defineEmits<{ saved: [] }>()
 const loading = ref(false)
 const saving = ref(false)
 const exporting = ref(false)
+/** 加载时的数据快照（JSON），用于判断是否有未保存改动。 */
+const snapshot = ref('')
 const teams = ref<LineupTemplateTeam[]>([])
 const members = ref<LineupTemplateMember[]>([])
 const activeGroups = ref<string[]>(['进攻1'])
@@ -100,15 +112,36 @@ const memberGroups = computed(() => {
   return order.filter((p) => grouped.has(p)).map((p) => ({ label: p, members: grouped.get(p)! }))
 })
 
+/** 是否有未保存改动（加载完成前不算）。 */
+const dirty = computed(() => snapshot.value !== '' && JSON.stringify(teams.value) !== snapshot.value)
+
 async function load() {
   loading.value = true
   try {
     const [template, options] = await Promise.all([getLineupTemplate(), getLineupTemplateMembers()])
     teams.value = structuredClone(template.data)
     members.value = options
+    snapshot.value = JSON.stringify(teams.value)
   } finally {
     loading.value = false
   }
+}
+
+/** 关闭入口（X / 遮罩 / 取消）：有未保存改动时二次确认。 */
+async function requestClose(done?: () => void) {
+  if (dirty.value) {
+    try {
+      await ElMessageBox.confirm('常驻表有未保存的改动，确定关闭吗？', '提示', {
+        confirmButtonText: '放弃改动',
+        cancelButtonText: '继续编辑',
+        type: 'warning',
+      })
+    } catch {
+      return
+    }
+  }
+  if (done) done()
+  else visible.value = false
 }
 
 async function onSave() {
@@ -155,6 +188,24 @@ watch(visible, (open) => {
   font-size: 13px;
   margin: 0 0 12px;
   line-height: 1.6;
+}
+
+.tip-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.tip-row .dialog-tip {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.dirty-tag {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 .group-collapse {
