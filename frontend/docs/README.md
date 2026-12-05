@@ -229,3 +229,4 @@ npm --prefix frontend run build:only -- --emptyOutDir=false
 | 2026-12-05 | 排表新增常驻表模板（用户需求）：①导入弹窗来源增加「常驻表（最常用阵容）」，与历史赛程共用小队多选网格（`TeamSelectGrid` 自 `ImportHistoryDialog` 抽出）；②新增 `LineupTemplateDialog` 编辑常驻表（4 分组折叠 × 10 队 × 6 位置，每位置首发/替补两个成员下拉，按职业分组、下拉内可点选职业或输入姓名/职业过滤；底部「导出图片」一键导出 PNG），入口在常驻库页工具栏「常驻表」按钮；③`api/lineups.ts` 新增 5 个接口（读/存模板、成员选项、按模板导入、导出图片）；④`types/lineup.ts` 新增模板类型；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 |
 | 2026-12-05 | 出勤「导入成员」「导入替补成员」弹窗新增职业筛选（主职业或副职业命中，与常驻库列表口径一致）；导入成员弹窗搜索框与职业筛选并排、窄屏折行；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 |
 | 2026-12-05 | 常驻表编辑弹窗增加未保存提醒：编辑后显示「未保存」标签，关闭弹窗（X/遮罩/取消）时二次确认（放弃改动/继续编辑）；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 |
+| 2026-12-05 | 出勤库取消 60 人上限（用户需求）：统计条去掉「缺口（60 人上限）」项，只显示总人数/正常/请假；导入成员/替补/补人不再受人数拦截；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 |

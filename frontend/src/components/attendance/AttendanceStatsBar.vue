@@ -14,11 +14,6 @@
       <span class="label">请假</span>
       <span class="value leave num">{{ stats.leave_count }}</span>
     </div>
-    <div class="stat-sep" />
-    <div class="stat">
-      <span class="label">缺口（60 人上限）</span>
-      <span class="value num" :class="{ warn: stats.gap > 0 }">{{ stats.gap }}</span>
-    </div>
   </div>
 
   <!-- 职业缺口分析（配置目标 vs 当前出勤）；目标默认沿用系统配置，管理员可单场覆盖 -->
@@ -100,10 +95,6 @@ defineEmits<{ 'open-config': [] }>()
 
 .value.leave {
   color: var(--ochre);
-}
-
-.value.warn {
-  color: var(--cinnabar);
 }
 
 /* ===== 职业缺口条 ===== */

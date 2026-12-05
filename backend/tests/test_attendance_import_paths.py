@@ -5,7 +5,7 @@
 - 重复导入成员 → 应「跳过已存在」而非报错；
 - 重复添加补人 → 应给出**业务友好错误**（AttendanceServiceError），而非数据库异常；
 - 录屏占位重复初始化（ensure_recordings 二次调用）→ 应复用既有记录、不新增；
-- 正常状态超过 60 人上限 → 应按文档给出业务错误。
+- 正常状态人数不设上限（2026-12-05 取消 60 人上限）→ 61 人应全部导入成功。
 """
 
 from __future__ import annotations
@@ -108,12 +108,17 @@ class AttendanceImportPathsTest(_Base):
         ).scalar()
         self.assertEqual(total, 2 * self.schedule.rounds, "每人每局一条，二次调用不得新增")
 
-    async def test_normal_capacity_limit_enforced(self) -> None:
-        """文档：正常状态人数上限 60 人（应用层校验）。"""
+    async def test_import_over_60_members_allowed(self) -> None:
+        """2026-12-05 取消 60 人上限：61 名正式成员应全部导入成功。"""
         await self._add_members(61)
-        with self.assertRaises(AttendanceServiceError):
-            await attendance_import.import_formal(self.session, self.gid, self.sid)
-        await self.session.rollback()
+        result = await attendance_import.import_formal(self.session, self.gid, self.sid)
+        self.assertEqual(result["imported"], 61)
+        total = (
+            await self.session.execute(
+                select(func.count()).select_from(AttendanceRecord).where(AttendanceRecord.schedule_id == self.sid)
+            )
+        ).scalar()
+        self.assertEqual(total, 61)
 
 
 if __name__ == "__main__":

@@ -25,7 +25,6 @@ class AttendanceStats(BaseModel):
     total: int
     normal_count: int
     leave_count: int
-    gap: int  # 缺口 = max(0, 60 - 正常人数)
 
 
 class AttendanceListResponse(BaseModel):

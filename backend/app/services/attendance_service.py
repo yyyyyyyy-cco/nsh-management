@@ -1,6 +1,6 @@
 """出勤库业务：列表统计、添加补人、状态切换、删除与保存校验。导入逻辑见 utils/attendance_import.py。"""
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.attendance import AttendanceRecord
@@ -8,8 +8,6 @@ from app.models.member import Member
 from app.services.schedule_service import get_schedule
 from app.utils.constants import PROFESSIONS
 from app.utils.member_names import normalize_member_name
-
-MAX_NORMAL_COUNT = 60  # 出勤表正常状态人数上限（v2 §6.2）
 
 ATTENDANCE_STATUSES = ["normal", "leave"]
 
@@ -30,23 +28,7 @@ def calc_stats(records: list[AttendanceRecord]) -> dict:
         "total": len(records),
         "normal_count": normal,
         "leave_count": leave,
-        "gap": max(0, MAX_NORMAL_COUNT - normal),
     }
-
-
-async def check_normal_capacity(session: AsyncSession, schedule_id: int, add_count: int) -> None:
-    """校验新增后正常人数不超过 60 人上限。"""
-    normal = (
-        await session.execute(
-            select(func.count())
-            .select_from(AttendanceRecord)
-            .where(AttendanceRecord.schedule_id == schedule_id, AttendanceRecord.status == "normal")
-        )
-    ).scalar_one()
-    if normal + add_count > MAX_NORMAL_COUNT:
-        raise AttendanceServiceError(
-            f"正常状态人数已达上限（{MAX_NORMAL_COUNT} 人），当前 {normal} 人，最多还能添加 {MAX_NORMAL_COUNT - normal} 人"  # noqa: E501
-        )
 
 
 async def list_attendance(
@@ -140,7 +122,6 @@ async def add_filler(
     # Python 统一处理全角等空白；同时兼容历史记录，防止与常驻成员的姓名映射冲突。
     if any(normalize_member_name(existing) == name for existing in existing_names):
         raise AttendanceServiceError(f"姓名「{name}」已在本场出勤表中（忽略首尾空白）")
-    await check_normal_capacity(session, schedule_id, 1)
     record = AttendanceRecord(
         schedule_id=schedule_id,
         member_id=None,

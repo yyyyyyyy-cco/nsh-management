@@ -23,7 +23,7 @@ export function useAttendanceList(props: { scheduleId: number; schedule: Schedul
   const loading = ref(false)
   const showSkeleton = useSkeletonLoading(loading)
   const items = ref<AttendanceRecord[]>([])
-  const stats = ref<AttendanceStats>({ total: 0, normal_count: 0, leave_count: 0, gap: 60 })
+  const stats = ref<AttendanceStats>({ total: 0, normal_count: 0, leave_count: 0 })
   const selectedIds = ref<number[]>([])
   const keyword = ref('')
   const professionFilter = ref('')

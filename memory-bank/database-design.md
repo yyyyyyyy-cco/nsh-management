@@ -4,6 +4,7 @@
 > 更新日期：2026-12-05
 > 依据：design-document-v2.md（产品设计 v2）、tech-stack.md（技术栈）、design-game-id-change.md（改名申请与战绩关联）
 > v1.12 变更：新增 `lineup_templates` 常驻表模板表（帮会级 1:1，每槽首发 + 替补）。
+> v1.12 补记（2026-12-05）：出勤库取消 60 人正常人数上限（无表结构变更，仅业务规则口径）。
 
 ## 1. 设计总览
 
@@ -124,7 +125,7 @@ operation_logs（操作审计日志）          guild_id（可空）
 
 唯一约束：`(guild_id, profession)`。
 - **目标人数值域（2026-10-03 补记，与实现一致）**：`target_count` 为整数且限定 **0～999**（单职业端点与**批量端点**均校验；`config_service` 两条路径再做一次同界兜底；前端输入 `:min=0 :max=999` 一致）。常量 `MAX_PROFESSION_TARGET` 定义于 `backend/app/utils/constants.py`。
-- 说明：**每赛程**的职业覆盖 `profession_config` 是**另一语义**，其值域为 **0–60**（见 §2.5）；**全局目标人数之和是否应受 60 人上限约束**，属产品口径问题——**待用户确认**（见 `.agent/plans/compliance-remediation-plan.md` 的 F-84）。
+- 说明：**每赛程**的职业覆盖 `profession_config` 是**另一语义**，其值域为 **0–60**（见 §2.5）；全局目标人数之和与出勤人数无联动约束（出勤 60 人上限已于 2026-12-05 取消；总和告警见计划 J-8）。
 
 ### 2.4 members — 常驻库成员表
 
@@ -183,7 +184,7 @@ operation_logs（操作审计日志）          guild_id（可空）
 
 索引：`schedule_id`、`member_id`。
 唯一约束：`(schedule_id, member_id)`（常驻成员每场一条）；`(schedule_id, member_name, is_filler=1)`（补人按姓名每场一条，SQLite 通过部分唯一索引 `uq_attendance_filler_schedule_name` 实现——该索引由迁移 `p0q1r2s3t4u5` 落地，见 F-79）。
-业务规则：正常状态人数上限 60 人（应用层校验）；补人下次比赛自动消失（按赛程独立存储天然满足）。
+业务规则：正常状态人数不设上限（2026-12-05 取消原 60 人限制）；补人下次比赛自动消失（按赛程独立存储天然满足）。
 
 ### 2.7 lineups — 排表表
 
@@ -453,3 +454,4 @@ JSON 结构示例：
 | 2026-10-03 | **v1.10**：补上「补人」部分唯一索引（迁移 `p0q1r2s3t4u5`，F-79）——`attendance_records` 增加 `(schedule_id, member_name) WHERE is_filler = 1`、`recordings` 增加 `(schedule_id, member_name, round_number) WHERE member_id IS NULL`，使 §2.6/§2.8 早已声明的补人唯一性**真正由数据库约束**（此前仅应用层查重，存在竞态）；表数不变（12 张） |
 | 2026-10-12 | **v1.10 更正与补记**（无结构变更）：①修正 §2.1–§2.12 中 11 张表的 `id` 错误标注「PK, AUTOINCREMENT」→「PK（自增 rowid，未启用 AUTOINCREMENT）」（users 保留原标注——实态仅其显式启用）；②§1.3 新增「主键与 ID 复用口径」——机制（新 id = 当前 max+1，删除当前最大 id 后复用）、2026-10-12 只读实测（真实库仅 users 含 `AUTOINCREMENT`；内存库复现复用）、既有防线与新增开发口径 |
 | 2026-12-05 | **v1.12**：新增 lineup_templates 常驻表模板表（§1.2 表清单/关联图 + §2.13 字段/JSON 结构/导入规则，帮会级 1:1），表数 12 张更新为 13 张（Alembic 迁移 q1r2s3t4u5v6） |
+| 2026-12-05 | **v1.12 补记**（无结构变更）：出勤库取消 60 人正常人数上限——§2.6 业务规则改为不设上限（应用层校验已移除），排表仍固定 10 队 × 6 槽，超出人员为候补 |
