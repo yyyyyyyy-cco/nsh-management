@@ -8,15 +8,20 @@
       title="常驻库中暂无未导入的成员"
     />
     <template v-else>
-      <!-- 搜索过滤 -->
-      <el-input
-        aria-label="搜索 ID 过滤"
-        v-model="keyword"
-        placeholder="搜索 ID 过滤"
-        clearable
-        :prefix-icon="Search"
-        class="search-input"
-      />
+      <!-- 搜索 / 职业过滤 -->
+      <div class="filters">
+        <el-input
+          aria-label="搜索 ID 过滤"
+          v-model="keyword"
+          placeholder="搜索 ID 过滤"
+          clearable
+          :prefix-icon="Search"
+          class="search-input"
+        />
+        <el-select v-model="professionFilter" placeholder="职业筛选" clearable class="prof-filter">
+          <el-option v-for="p in PROF_ORDER" :key="p" :label="p" :value="p" />
+        </el-select>
+      </div>
       <el-table :data="filtered" size="small" max-height="360" @selection-change="onSelectionChange">
         <el-table-column type="selection" width="44" />
         <el-table-column prop="name" label="ID" min-width="90" />
@@ -52,6 +57,7 @@ import { ElMessage } from 'element-plus'
 
 import { getMemberCandidates, importAttendanceMembers } from '@/api/attendance'
 import type { SubstituteCandidate } from '@/types/attendance'
+import { PROF_ORDER } from '@/utils/constants'
 
 const props = defineProps<{ scheduleId: number }>()
 const emit = defineEmits<{ success: [] }>()
@@ -61,16 +67,27 @@ const loading = ref(false)
 const candidates = ref<SubstituteCandidate[]>([])
 const selected = ref<SubstituteCandidate[]>([])
 const keyword = ref('')
+const professionFilter = ref('')
 
 const filtered = computed(() => {
-  if (!keyword.value) return candidates.value
   const kw = keyword.value.toLowerCase()
-  return candidates.value.filter((c) => c.name.toLowerCase().includes(kw))
+  return candidates.value.filter((c) => {
+    if (kw && !c.name.toLowerCase().includes(kw)) return false
+    if (
+      professionFilter.value &&
+      c.main_profession !== professionFilter.value &&
+      c.sub_profession !== professionFilter.value
+    ) {
+      return false
+    }
+    return true
+  })
 })
 
 watch(visible, (v) => {
   if (v) {
     keyword.value = ''
+    professionFilter.value = ''
     load()
   }
 })
@@ -110,6 +127,28 @@ async function onImport() {
 }
 
 .search-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
   margin-bottom: 10px;
+}
+
+.prof-filter {
+  width: 132px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .filters {
+    flex-wrap: wrap;
+  }
+
+  .prof-filter {
+    width: 100%;
+  }
 }
 </style>
