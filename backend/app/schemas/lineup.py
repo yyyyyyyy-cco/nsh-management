@@ -69,3 +69,46 @@ class LineupImportRequest(BaseModel):
 
     source_schedule_id: int
     team_keys: list[str] = []
+
+
+class LineupTemplateSlot(BaseModel):
+    """常驻表槽位：首发 + 替补两个候选人（均可为空）。"""
+
+    slot_index: int = Field(..., ge=0, le=5)
+    member_id: int | None = None
+    member_name: str = ""
+    backup_member_id: int | None = None
+    backup_member_name: str = ""
+
+
+class LineupTemplateTeam(BaseModel):
+    category: str
+    team_index: int
+    slots: list[LineupTemplateSlot]
+
+
+class LineupTemplateOut(BaseModel):
+    id: int
+    data: list[LineupTemplateTeam]
+    updated_at: UtcDatetime
+
+    model_config = {"from_attributes": True}
+
+
+class LineupTemplateUpdate(BaseModel):
+    data: list[LineupTemplateTeam]
+
+
+class LineupTemplateMemberOut(BaseModel):
+    """常驻表编辑器的成员选项（常驻库全量，含编外）。"""
+
+    member_id: int
+    member_name: str
+    profession: str
+    status: str  # formal / substitute / external
+
+
+class LineupTemplateImportRequest(BaseModel):
+    """按常驻表导入请求：选中要导入的小队（如 "进攻1:0"）。"""
+
+    team_keys: list[str] = []

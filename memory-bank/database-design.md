@@ -1,9 +1,9 @@
 # 帮会管理系统 - 数据库设计
 
-> 版本：v1.11
-> 更新日期：2026-11-24
+> 版本：v1.12
+> 更新日期：2026-12-05
 > 依据：design-document-v2.md（产品设计 v2）、tech-stack.md（技术栈）、design-game-id-change.md（改名申请与战绩关联）
-> v1.11 变更：`members.status` 新增 `external`（编外）枚举值；无表结构变更。
+> v1.12 变更：新增 `lineup_templates` 常驻表模板表（帮会级 1:1，每槽首发 + 替补）。
 
 ## 1. 设计总览
 
@@ -23,6 +23,7 @@ guilds（帮会）
  ├── users（账号）                    guild_id
  ├── profession_configs（职业配置）      guild_id
  ├── members（常驻库成员）              guild_id
+ ├── lineup_templates（常驻表模板）      guild_id（1:1）
  └── schedules（赛程）                guild_id
      ├── attendance_records（出勤记录）  schedule_id, member_id（可空）
      ├── lineups（排表）                schedule_id（1:1）
@@ -47,6 +48,7 @@ operation_logs（操作审计日志）          guild_id（可空）
 | 10 | squad_adjustments | 分析调整（小队分析内临时分配） | schedules（1:1） |
 | 11 | operation_logs | 操作审计日志（写操作/异常落库，仅开发者可查） | guilds（guild_id 可空） |
 | 12 | member_game_id_requests | 游戏 ID 修改申请与审核记录（兼作战绩新旧 ID 关联来源） | guilds、members（可空）、users（可空） |
+| 13 | lineup_templates | 常驻表模板（帮会级最常用阵容，JSON 存储，每槽首发 + 替补） | guilds（1:1） |
 
 ### 1.3 设计决策
 
@@ -351,6 +353,40 @@ JSON 结构示例：
   - 账号被删除：`requester_id` / `reviewer_id` 置空，账号名快照保留；
   - 整帮会删除：先删本表该帮会记录，再删成员与账号。
 
+### 2.13 lineup_templates — 常驻表模板
+
+| 字段 | 类型 | 约束 | 说明 |
+|------|------|------|------|
+| id | INTEGER | PK（自增 rowid，未启用 AUTOINCREMENT） | 主键 |
+| guild_id | INTEGER | NOT NULL, FK → guilds.id, UNIQUE | 所属帮会（帮会级 1:1，全局一张） |
+| data | TEXT (JSON) | NOT NULL | 模板数据（10 队 × 6 槽，每槽首发 + 替补） |
+| updated_at | DATETIME | NOT NULL, default now | 最后更新时间 |
+
+JSON 结构示例：
+
+```json
+[
+  {
+    "category": "进攻1",
+    "team_index": 0,
+    "slots": [
+      {
+        "slot_index": 0,
+        "member_id": 1, "member_name": "张三",
+        "backup_member_id": 2, "backup_member_name": "李四"
+      }
+    ]
+  }
+]
+```
+
+业务规则（2026-12-05，Alembic 迁移 `q1r2s3t4u5v6`）：
+- 结构与排表相同（进攻1×3、进攻2×3、防守1×2、防守2×2 = 10 队 × 6 槽），保存时按固定布局校验；
+- **同一成员允许出现在多个位置**（含首发/替补交叉），导入时按队伍/槽位顺序去重（先到先得，槽位内首发先于替补）；
+- 首发/替补均引用 `members.id`（仅常驻库成员，不含补人），保存时校验归属本帮会并回填姓名快照；
+- 导入排表（`POST /schedules/{id}/lineup/import-template`，仅管理员）：选中队伍逐槽判断——首发出勤→上首发；否则替补出勤→上替补；都不在→留空；未选中的小队不受影响，当前排表其他小队已占用的成员不重复导入；
+- 常驻表模板为帮会级数据，整帮会删除时由 `guild_service.delete_guild` 一并清理。
+
 ---
 
 ## 3. 关键业务规则落表方案
@@ -416,3 +452,4 @@ JSON 结构示例：
 | 2026-10-03 | v1.9 补记（**无结构变更，仅补齐文档**）：补登 **6 个已由迁移引入但未记录的列**——`guilds.icon_char`（g1h2i3j4k5l6）、`users.token_version`（h2i3j4k5l6m7）、`match_data.round_no`（f6a7b8c9d0e1）、`schedules.profession_config`（j4k5l6m7n8o9）、`recordings.note`（l6m7n8o9p0q1）、`attendance_records.remark`（n8o9p0q1r2s3）；并补 `match_data` 的 `round_no` 索引说明。来源：以 `backend/app/models/**` 与 `backend/alembic/versions/**` 为准逐列核对 |
 | 2026-10-03 | **v1.10**：补上「补人」部分唯一索引（迁移 `p0q1r2s3t4u5`，F-79）——`attendance_records` 增加 `(schedule_id, member_name) WHERE is_filler = 1`、`recordings` 增加 `(schedule_id, member_name, round_number) WHERE member_id IS NULL`，使 §2.6/§2.8 早已声明的补人唯一性**真正由数据库约束**（此前仅应用层查重，存在竞态）；表数不变（12 张） |
 | 2026-10-12 | **v1.10 更正与补记**（无结构变更）：①修正 §2.1–§2.12 中 11 张表的 `id` 错误标注「PK, AUTOINCREMENT」→「PK（自增 rowid，未启用 AUTOINCREMENT）」（users 保留原标注——实态仅其显式启用）；②§1.3 新增「主键与 ID 复用口径」——机制（新 id = 当前 max+1，删除当前最大 id 后复用）、2026-10-12 只读实测（真实库仅 users 含 `AUTOINCREMENT`；内存库复现复用）、既有防线与新增开发口径 |
+| 2026-12-05 | **v1.12**：新增 lineup_templates 常驻表模板表（§1.2 表清单/关联图 + §2.13 字段/JSON 结构/导入规则，帮会级 1:1），表数 12 张更新为 13 张（Alembic 迁移 q1r2s3t4u5v6） |

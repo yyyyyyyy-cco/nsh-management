@@ -27,10 +27,10 @@
 - [x] 布局组件（侧边栏 208px 可折叠至 64px、顶部导航 62px、主内容区）（P0）
 - [x] 登录页面（表单校验、锁定倒计时、错误提示区、对接登录接口）（P0）
 - [x] 首页仪表盘（统计卡片、职业分布、最近赛程、快捷操作、出勤率排行）（P0）
-- [x] 常驻库页面（列表、增删改、筛选、Excel 导入、出勤率统计）（P1）
+- [x] 常驻库页面（列表、增删改、筛选、Excel 导入、出勤率统计、常驻表模板编辑）（P1）
 - [x] 联赛日程页面（日历视图、创建赛程、详情 Tab、联赛总览）（P1）
 - [x] 出勤库页面（导入成员/替补/补人、导入请假、职业切换、状态切换）（P1）
-- [x] 排表页面（候选池、拖拽编排、槽位交换、总览、导出 PNG、导入历史排表）（P2）
+- [x] 排表页面（候选池、拖拽编排、槽位交换、总览、导出 PNG、导入历史排表/常驻表模板）（P2）
 - [x] 录屏审核页面（多局链接、提交、审核、批量、进度、按姓名搜索、链接脱敏）（P2）
 - [x] 数据分析页面（CSV 导入、8Tab 可视化：总览/列表/排行榜/阵营对比/小队分析/职业分析/职业深度/综合评分、16 项衍生指标、指标说明、ECharts 图表）（P2）
 - [x] 系统配置页面（职业配置、账号管理、帮会管理-开发者专属）（P2）
@@ -75,7 +75,7 @@
 - ✅ 联赛总览页面（帮众专属：全量赛程由新到旧，直达录屏上传）
 - ✅ 出勤库 Tab：统计条（总/正常/请假/缺口 60 上限预警）
 - ✅ 一键导入正式、替补选择导入、添加补人弹窗
-- ✅ 导入成员弹窗（从常驻库选人批量加入出勤表）
+- ✅ 导入成员弹窗（从常驻库选人批量加入出勤表，支持 ID 搜索 + 职业筛选）；导入替补弹窗支持职业筛选
 - ✅ 导入请假弹窗（纯文本名单按行首关键词匹配，支持序号格式）
 - ✅ 职业缺口分析条（配置目标 vs 当前出勤，缺N/已满胶囊）
 - ✅ 出勤职业下拉切换（主/副职业可选，补人不可改）
@@ -85,7 +85,7 @@
 - ✅ 排表总览（分组卡片式：进攻/防守四组、每队一列+填充计数 6/6、职业分布胶囊条；显示方案切换：圆点=职业色圆点标识 / 全底色=职业色铺满整格）
 - ✅ 排表自动保存（变更防抖 3 秒 + 状态指示，保存后自动刷新总览；保存与重载保护见下文「F04 保存约定」）
 - ✅ 导出 PNG（html2canvas，导出内容为四组阵容区——不含顶部标题/操作行与底部职业分布统计，随当前显示方案）
-- ✅ 导入历史排表弹窗（选赛程 → 按组多选小队，雅金风风格）
+- ✅ 导入排表弹窗（来源 = 常驻表或历史赛程 → 按组多选小队；雅金风风格）；常驻表支持在弹窗内编辑（每位置首发/替补）
 - ✅ 标题备注与组备注编辑（ElMessageBox.prompt）
 - ✅ 帮众可访问联赛日程与赛程详情（录屏提交/数据分析只读；出勤库与排表 Tab 仅管理员；编辑/删除/创建按钮隐藏）
 - ✅ 拆分：composables/lineupBoard.ts（编排逻辑）+ LineupEditor/LineupTab 组件
@@ -226,3 +226,4 @@ npm --prefix frontend run build:only -- --emptyOutDir=false
 | 2026-10-12 | 成员详情档案实施（用户指示：完成成员详情档案化；方案见 [design-member-archive.md](../../memory-bank/design-member-archive.md)）：①MemberDetailView 改「信息卡固定顶部 + 档案 Tabs（历史战绩/出勤档案/录屏记录/排表历史，lazy 首次激活加载）」；②新增 components/members/MemberAttendanceHistory / MemberRecordingHistory / MemberLineupHistory + member-archive-shared.css（桌面表格 + ≤768px 卡片列表 + el-pagination 20/50/100 默认 20）；③新增 types/memberArchive + api/members 三函数（attendance/recording/lineup-history）；④StatsIdentityNotice 新增 `allowMemberLink` prop 与 `view-member` 事件（仅 MyStatsView 对管理员传入），MyStatsView 命中成员可跳转成员详情；⑤附带 `LineupEditor.vue` 仅空白归一化（prettier，HEAD 既有偏差，`git diff -w` 验证零内容变化）；验证：format:check / eslint / vue-tsc + vite build 全绿（vitest 由用户执行） |
 | 2026-10-14 | 修复「删除帮众后历史排表丢人、候选池显示为补」的前端联动（用户报告）：①`types/lineup.ts` 的 `member_status` 联合类型新增 `'deleted'`；②排表候选池（`LineupEditor.vue`）与输入模式匹配弹窗（`MatchConfirmDialog.vue`）新增灰色「已删」标签（与真补人的「补」区分）；配合后端槽位转补人形态的修复——历史排表保留姓名与备注、候选池已删除成员不再显示为「补」；验证：prettier --check / eslint / vue-tsc 全绿（vitest 由用户执行） |
 | 2026-11-24 | 常驻库新增「编外」类型与导出类型多选：①`types/member.ts` 抽出 `MemberStatus` 三值联合，`constants.ts` 新增标签/标签色映射并替换页面二元三目；②统计条新增编外人数；③新增 `MemberExportDialog`（Excel/PNG 导出前多选类型，默认沿用列表状态筛选或全选，至少一类；子集导出文件名带类型后缀）；④出勤类型筛选与出勤/排表标签、改名候选类型同步扩展；验证：eslint / vitest 88 通过 / vue-tsc + vite build 通过 |
+| 2026-12-05 | 排表新增常驻表模板（用户需求）：①导入弹窗来源增加「常驻表（最常用阵容）」，与历史赛程共用小队多选网格（`TeamSelectGrid` 自 `ImportHistoryDialog` 抽出）；②新增 `LineupTemplateDialog` 编辑常驻表（4 分组折叠 × 10 队 × 6 位置，每位置首发/替补两个成员下拉，按职业分组、下拉内可点选职业或输入姓名/职业过滤；底部「导出图片」一键导出 PNG），入口在常驻库页工具栏「常驻表」按钮；③`api/lineups.ts` 新增 5 个接口（读/存模板、成员选项、按模板导入、导出图片）；④`types/lineup.ts` 新增模板类型；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 |

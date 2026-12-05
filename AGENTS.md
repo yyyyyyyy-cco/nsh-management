@@ -44,7 +44,7 @@
 |------|------|------|-------------|
 | AGENTS.md（本文件） | 根目录 | AI 入口：规范 + 文档维护 + 同步流程 | 项目结构、规范或维护流程变更 |
 | 产品设计 | `memory-bank/design-document-v2.md` | 功能定义、权限矩阵、页面结构 | 需求 / 功能 / 权限调整 |
-| 数据库设计 | `memory-bank/database-design.md` | 12 张表、字段约束、业务规则落表 | 表结构变更 / Alembic 迁移 |
+| 数据库设计 | `memory-bank/database-design.md` | 13 张表、字段约束、业务规则落表 | 表结构变更 / Alembic 迁移 |
 | 技术栈 | `memory-bank/tech-stack.md` | 依赖版本、部署方案 | 依赖 / 构建 / 部署调整 |
 | UI 规范 | `memory-bank/ui-style-guide.md` | 浅色雅金风最终规范 | UI 规范调整 |
 | UI 优化方案 | `memory-bank/ui-polish-plan.md` | 已完成归档（全部完成） | 方案调整时 |

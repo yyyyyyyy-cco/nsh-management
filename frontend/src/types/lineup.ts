@@ -38,3 +38,33 @@ export interface LineupHistoryItem {
   match_time: string
   teams: LineupTeam[]
 }
+
+/** 常驻表槽位：首发 + 替补两个候选人（均可为空）。 */
+export interface LineupTemplateSlot {
+  slot_index: number
+  member_id: number | null
+  member_name: string
+  backup_member_id: number | null
+  backup_member_name: string
+}
+
+export interface LineupTemplateTeam {
+  category: string
+  team_index: number
+  slots: LineupTemplateSlot[]
+}
+
+/** 帮会级常驻表（最常用阵容模板）。 */
+export interface LineupTemplateInfo {
+  id: number
+  data: LineupTemplateTeam[]
+  updated_at: string
+}
+
+/** 常驻表编辑器的成员选项（常驻库全量，含编外）。 */
+export interface LineupTemplateMember {
+  member_id: number
+  member_name: string
+  profession: string
+  status: 'formal' | 'substitute' | 'external'
+}

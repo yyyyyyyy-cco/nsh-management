@@ -13,6 +13,7 @@ from app.core.security import hash_password
 from app.models.attendance import AttendanceRecord
 from app.models.guild import Guild
 from app.models.lineup import Lineup
+from app.models.lineup_template import LineupTemplate
 from app.models.match_data import MatchData
 from app.models.member import Member
 from app.models.profession import ProfessionConfig
@@ -111,6 +112,8 @@ async def delete_guild(session: AsyncSession, guild_id: int) -> None:
         await session.execute(delete(Schedule).where(Schedule.guild_id == guild_id))
 
     await session.execute(delete(Member).where(Member.guild_id == guild_id))
+    # 常驻表模板为帮会级数据，随帮会一起清理
+    await session.execute(delete(LineupTemplate).where(LineupTemplate.guild_id == guild_id))
     # 改名申请先于成员/账号删除（成员、账号删除后其引用会被置空，记录不再可清理）
     await purge_guild(session, guild_id)
     await session.execute(delete(ProfessionConfig).where(ProfessionConfig.guild_id == guild_id))

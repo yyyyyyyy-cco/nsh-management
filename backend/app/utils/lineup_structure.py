@@ -29,8 +29,32 @@ def empty_lineup_data() -> list[dict]:
     return data
 
 
-def validate_structure(data: list[dict]) -> None:
-    """校验排表结构与固定布局一致（分类、队序、槽位），并禁止同一成员占用多个槽位。"""
+def empty_template_data() -> list[dict]:
+    """生成标准空常驻表结构：10 队 × 6 槽，每槽首发与替补均为空。"""
+    data = []
+    for category, team_count in LINEUP_LAYOUT:
+        for team_index in range(team_count):
+            data.append(
+                {
+                    "category": category,
+                    "team_index": team_index,
+                    "slots": [
+                        {
+                            "slot_index": i,
+                            "member_id": None,
+                            "member_name": "",
+                            "backup_member_id": None,
+                            "backup_member_name": "",
+                        }
+                        for i in range(SLOTS_PER_TEAM)
+                    ],
+                }
+            )
+    return data
+
+
+def _validate_layout(data: list[dict]) -> None:
+    """固定布局校验（分类、队序、槽位），排表与常驻表共用。"""
     if len(data) != sum(count for _, count in LINEUP_LAYOUT):
         raise LineupServiceError("排表队伍数量必须为 10 队")
     expected = [(cat, idx) for cat, count in LINEUP_LAYOUT for idx in range(count)]
@@ -43,6 +67,11 @@ def validate_structure(data: list[dict]) -> None:
         for slot, slot_index in zip(slots, range(SLOTS_PER_TEAM)):
             if slot.get("slot_index") != slot_index:
                 raise LineupServiceError(f"{cat} 第 {idx + 1} 队槽位序号不合法")
+
+
+def validate_structure(data: list[dict]) -> None:
+    """校验排表结构与固定布局一致（分类、队序、槽位），并禁止同一成员占用多个槽位。"""
+    _validate_layout(data)
 
     # 同一成员不得占用多个槽位（2026-10-03 补，见 F-85）：前端拖拽是「移动」故产生不了，
     # 但直接调接口可以写入，重复会导致小队分析重复计数。正式按 member_id、补人按姓名分别去重
@@ -63,3 +92,8 @@ def validate_structure(data: list[dict]) -> None:
             if name in seen_filler_names:
                 raise LineupServiceError("同一补人不能在排表中出现多次")
             seen_filler_names.add(name)
+
+
+def validate_template_structure(data: list[dict]) -> None:
+    """常驻表结构校验：仅校验固定布局；同一成员允许出现在多个位置（导入时去重）。"""
+    _validate_layout(data)

@@ -32,7 +32,7 @@
       </el-radio-group>
       <div class="spacer" />
       <el-button :icon="Download" :disabled="board.loading.value || board.saving.value" @click="onOpenImport"
-        >导入历史排表</el-button
+        >导入排表</el-button
       >
       <el-button
         :loading="board.saving.value"
