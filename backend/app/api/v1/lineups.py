@@ -9,8 +9,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_user, require_admin
 from app.core.database import get_db
 from app.models.user import User
-from app.schemas.lineup import LineupCandidateOut, LineupHistoryOut, LineupImportRequest, LineupOut, LineupUpdate
-from app.services import lineup_service
+from app.schemas.lineup import (
+    LineupCandidateOut,
+    LineupHistoryOut,
+    LineupImportRequest,
+    LineupOut,
+    LineupTemplateImportRequest,
+    LineupUpdate,
+)
+from app.services import lineup_service, lineup_template_service
 from app.utils.member_names import normalize_member_name
 
 router = APIRouter(prefix="/schedules/{schedule_id}/lineup", tags=["排表"])
@@ -96,3 +103,17 @@ async def import_history(
         body.team_keys,
     )
     return {"message": f"已导入 {imported} 名候选池成员（未出现的槽位已留空）"}
+
+
+@router.post("/import-template", response_model=dict)
+async def import_template(
+    schedule_id: int,
+    body: LineupTemplateImportRequest,
+    current_user: User = Depends(require_admin),
+    session: AsyncSession = Depends(get_db),
+) -> dict:
+    _, starter_count, backup_count = await lineup_template_service.import_template(
+        session, current_user.guild_id, schedule_id, body.team_keys
+    )
+    total = starter_count + backup_count
+    return {"message": f"已按常驻表导入 {total} 名成员（首发 {starter_count}，替补 {backup_count}）"}

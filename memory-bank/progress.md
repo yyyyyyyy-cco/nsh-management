@@ -8,13 +8,13 @@ nsh-management/
 │   ├── app/
 │   │   ├── api/               # API 路由（v1/ 路由注册 + deps 依赖注入）
 │   │   ├── core/              # 配置、数据库、安全（JWT/密码）、客户端 IP 解析（client_ip）
-│   │   ├── models/            # 12 张表 SQLAlchemy 模型（含 squad_adjustments/operation_logs/member_game_id_requests）
+│   │   ├── models/            # 13 张表 SQLAlchemy 模型（含 squad_adjustments/operation_logs/member_game_id_requests/lineup_templates）
 │   │   ├── schemas/           # Pydantic 数据模型
-│   │   ├── services/          # 业务逻辑（account/auth/config/guild/game_id_request/game_id_request_lifecycle/lineup/lineup_attendance/log/match_data/match_data_aggregate/match_data_csv/match_data_stats/member/member_archive/my_stats/player_identity/recording/attendance/schedule/squad_adjustment）
-│   │   ├── utils/             # 工具函数（attendance_import/excel_import/excel_export/image_export/constants/member_names/lineup_structure）
+│   │   ├── services/          # 业务逻辑（account/auth/config/guild/game_id_request/game_id_request_lifecycle/lineup/lineup_template/lineup_attendance/log/match_data/match_data_aggregate/match_data_csv/match_data_stats/member/member_archive/my_stats/player_identity/recording/attendance/schedule/squad_adjustment）
+│   │   ├── utils/             # 工具函数（attendance_import/excel_import/excel_export/image_export/lineup_template_image/constants/member_names/lineup_structure）
 │   │   ├── init_db.py         # 初始化默认帮会与账号（开发者/admin/member）
 │   │   └── main.py            # 应用入口（CORS/异常处理/AuthError锁定秒数）
-│   ├── alembic/               # 数据库迁移（16 个版本，head p0q1r2s3t4u5）
+│   ├── alembic/               # 数据库迁移（17 个版本，head q1r2s3t4u5v6）
 │   ├── data/                  # SQLite 数据库（nsh.db）
 │   ├── docs/README.md         # 后端模块开发文档
 │   ├── scripts/               # 后端脚本（audit_weights_v4_20260907 / derive_weights_v4_20260907 / generate_import_template / selfcheck_* 7 个回归自检 / sim_contribution_v4_20260907；仓库级门禁与校验脚本见根目录 scripts/）
@@ -38,7 +38,7 @@ nsh-management/
 │   ├── requirements-dev.txt    # 开发/CI 依赖（ruff、pytest、httpx2；含 PEP 263 编码声明）
 │   ├── pytest.ini             # pytest 配置（新用例 + 既有 selfcheck_*.py，内存库）
 │   ├── ruff.toml              # 后端静态检查配置（E4/E7/E9/F）
-│   ├── tests/                 # pytest 用例 **32** 个模块（conftest/support 之外；清单以 `git ls-files backend/tests/*.py` 为准——安全工具、弱密钥与启动门禁、权限矩阵、姓名规范化、口令哈希兼容与迁移、口令策略、健康检查与文档暴露面、告警策略与服务、审计拒绝、导出公式注入、图片导出、指标自检、**接口级端到端**、改名审核语义、日程规则、排表导入与结构、**成员删除后历史排表保留与候选池标记**、补人唯一性与成员导入规则、录屏审核状态、职业配置规则、成员档案查询；2026-10-14 复核计数）
+│   ├── tests/                 # pytest 用例 **33** 个模块（conftest/support 之外；清单以 `git ls-files backend/tests/*.py` 为准——安全工具、弱密钥与启动门禁、权限矩阵、姓名规范化、口令哈希兼容与迁移、口令策略、健康检查与文档暴露面、告警策略与服务、审计拒绝、导出公式注入、图片导出、指标自检、**接口级端到端**、改名审核语义、日程规则、排表导入与结构、**常驻表模板读写与导入**、**成员删除后历史排表保留与候选池标记**、补人唯一性与成员导入规则、录屏审核状态、职业配置规则、成员档案查询；2026-12-05 复核计数）
 │   └── .venv/                 # 虚拟环境（本地目录，不入库）
 ├── frontend/                  # 前端项目（Vue3+TS+Vite）
 │   ├── src/
@@ -47,9 +47,9 @@ nsh-management/
 │   │   │   ├── attendance/    # 出勤库（AttendanceTab+AttendanceStatsBar/AttendanceToolbar/AttendanceTablePanel/AttendanceMobileList/FillerDialog/ImportMemberDialog/LeaveImportDialog/SubstituteImportDialog）
 │   │   │   ├── common/        # 通用组件（SkeletonTable/EmptyState）
 │   │   │   ├── guide/         # 使用指南（HelpGuide 顶栏入口 + GuideDialog 弹窗 + guideContent.ts 内容数据 + pageGuides/ 页面详解四组）
-│   │   │   ├── lineups/       # 排表（LineupEditor/LineupTab+LineupOverviewPanel/LineupOverviewGroup/ImportHistoryDialog/MatchConfirmDialog）
+│   │   │   ├── lineups/       # 排表（LineupEditor/LineupTab+LineupOverviewPanel/LineupOverviewGroup/ImportHistoryDialog/TeamSelectGrid/MatchConfirmDialog）
 │   │   │   ├── match-data/    # 数据分析（MatchDataTab/OverviewTab/IndicatorsTab/RankingTab+rankingCharts/paretoChart/CampCompareTab/SquadAnalysisTab+SquadOverviewPanel/SquadCardsGrid/SquadDetailDialog/SquadMembersTabs/SquadCompareDialog/SquadAssignDialog/squadCharts/squadCompareCharts/ProfessionTab/ProfessionDetailTab+ProfessionMetricTables/ProfessionCompareTable/professionDetailCharts/ScoreTab/PlayerAnalysis+playerScatterCharts/kdaScatterCharts/playerAggregateCharts/playerRadar/CampCompare/MetricsGuideDialog/MatchReportDialog/reportData.ts/report（MatchReportPoster/PosterHeader/PosterOverview/PosterMvpKings/PosterRankings/PosterRounds/PosterSquads）/EChart/analysis.ts/chartTheme.ts）
-│   │   │   ├── members/       # 常驻库（AttendanceRatePanel/MemberStatsBar/MemberToolbar/MemberTablePanel/MemberFormDialog/MemberImportDialog/MemberExportDialog/MemberDetailHeader/ProfessionShortage/GameIdRequestForm/GameIdRequestHistory/GameIdReviewPanel/GameIdReviewDialog/MemberAttendanceHistory/MemberRecordingHistory/MemberLineupHistory + game-id-shared.css + member-archive-shared.css）
+│   │   │   ├── members/       # 常驻库（AttendanceRatePanel/MemberStatsBar/MemberToolbar/MemberTablePanel/MemberFormDialog/MemberImportDialog/MemberExportDialog/LineupTemplateDialog/LineupTemplateMemberSelect/MemberDetailHeader/ProfessionShortage/GameIdRequestForm/GameIdRequestHistory/GameIdReviewPanel/GameIdReviewDialog/MemberAttendanceHistory/MemberRecordingHistory/MemberLineupHistory + game-id-shared.css + member-archive-shared.css）
 │   │   │   ├── my-stats/      # 个人战绩（PlayerSearch/StatsOverview/StatsMatchTable/StatsRankingPosition/StatsTrendChart/StatsIdentityNotice）
 │   │   │   ├── recording/     # 录屏审核（RecordingTab+RecordingProgressBar/RecordingTablePanel/RecordingMobileList/recording-shared.css）
 │   │   │   └── schedules/     # 联赛日程（ScheduleCalendar）
@@ -89,7 +89,7 @@ nsh-management/
 │   ├── architecture.md         # 文档索引
 │   ├── code-ui-audit-2026-09.md # 2026-09 代码审查与 UI 评估结论快照
 │   ├── data-analysis-complete.md # 数据分析模块完整方案
-│   ├── database-design.md      # 数据库设计文档（v1.11）
+│   ├── database-design.md      # 数据库设计文档（v1.12）
 │   ├── design-document-v2.md   # 产品设计文档（当前主文档）
 │   ├── design-game-id-change.md # 游戏 ID 改名申请与战绩关联设计（已实施，待浏览器验收）
 │   ├── design-member-archive.md # 成员详情档案化设计（出勤明细 + 录屏记录 + 排表历史；评审中）
@@ -157,12 +157,12 @@ nsh-management/
 | 模块 | 路径 | 作用 | 状态 |
 |------|------|------|------|
 | 基础框架 | app/core | 配置（JWT 10h）、异步数据库、JWT/密码 | ✅ 已完成 |
-| 数据模型 | app/models | 12 张表 SQLAlchemy 模型 + 16 个 Alembic 迁移 | ✅ 已完成 |
+| 数据模型 | app/models | 13 张表 SQLAlchemy 模型 + 17 个 Alembic 迁移 | ✅ 已完成 |
 | 认证模块 | app/api/v1/auth.py | 登录/登出/me + 登录限流（含未知账号锁定）+ 自助改密（仅开发者/管理员；帮众禁用，依赖 `require_non_member`） | ✅ 已完成 |
 | 常驻库 API | app/api/v1/members.py（成员档案见 member_archive.py） | CRUD/筛选/批量删/Excel导入/多状态导出（Excel/PNG）/出勤率/职业统计/单成员详情 + 成员档案（出勤/录屏/排表历史） | ✅ 已完成 |
 | 联赛日程 API | app/api/v1/schedules.py | CRUD/时间范围/级联创建删除 | ✅ 已完成 |
 | 出勤库 API | app/api/v1/attendance.py | 导入成员/替补/补人/请假导入/状态/保存/职业切换 | ✅ 已完成 |
-| 排表 API | app/api/v1/lineups.py | 候选池/读写/保存校验/规范化/导入历史/备注 | ✅ 已完成 |
+| 排表 API | app/api/v1/lineups.py + lineup_templates.py | 候选池/读写/保存校验/规范化/导入历史/常驻表模板读写、首发替补导入与图片导出/备注 | ✅ 已完成 |
 | 录屏审核 API | app/api/v1/recording.py | 提交/审核/批量审核/进度 | ✅ 已完成 |
 | 数据分析 API | app/api/v1/match_data.py | CSV导入/6榜排行/职业17项统计/16项衍生指标/阵营对比/小队分析 | ✅ 已完成 |
 | 分析调整 API | app/api/v1/squad_adjustments.py | 小队分析内未排表成员→目标队伍的临时分配（仅作用于分析视图，不改正式排表） | ✅ 已完成 |
@@ -624,6 +624,8 @@ nsh-management/
 | 2026-10-15 | **本地测试数据源接入：拉取服务器库快照**（用户指示：把服务器数据库拉到本地并接入以便测试）：①**快照方式**——容器内用 SQLite `.backup` API 做一致性快照（WAL 模式下不可 `cp`）→ `docker cp` → 下载；`integrity_check ok`、13 业务表 + `sqlite_sequence`、`alembic_version=p0q1r2s3t4u5` 与本地 `alembic heads` **一致**；行数与拉取时刻的线上实时库逐项核对一致（members 70 / attendance_records 1467 / match_data 4440）✓；②**落位与接线**——按 README §本地开发补充 约定存入 `backend/data/nsh-server-20261015.db`（`.gitignore` 的 `*.db` + `data/` 已覆盖，不入库），`start.bat` 的 `PROD_SNAPSHOT` 由 `nsh-server-20261009.db`（该文件并不存在，此前一直静默回退 dev 库）改为实际文件名；`DB_MODE` 本就是默认 `prod`（其分支已跳过 `init_db`，故快照内**不存在** dev 默认账号，登录须用生产账号）；③**schema 等价性证明**——快照与本地迁移产物（`backend/data/nsh.db`，同日迁移）逐表、逐列、逐索引比对：13 表 / 119 列 / **0 差异** ✓；④**数据特征观察（刻意未改动数据）**——`PRAGMA foreign_key_check` 报 548 条悬空：`recordings` 353 行、`attendance_records` 195 行指向已删除成员 id（`typeof` 全为 integer，已排除类型不匹配造成的假阳性），另 `attendance_records` 有 205 行 `member_id` 为 NULL（F-78 置空机制生效的正面证据）；与应用既有「陈旧引用过滤」口径一致，不影响本地测试，为保持与生产一致**不修数据**；⑤**过程缺陷（如实记录，教训入 ai-checklist 209）**——首次改 `start.bat` 采用 GBK「解码→改字符串→重编码」往返，中文注释与文案被静默替换为 `?`（字节数 3461→3268）；靠「等长替换却字节数变化」发现，用 `git checkout -- start.bat` 从 HEAD 恢复（本会话开始时工作区干净，HEAD 即原始版本）后改为**字节级替换**，最终与 HEAD 相比仅 1 行改动、恰 2 字节差异 ✓ | 本地环境、部署、文档 |
 | 2026-11-24 | **重新拉取服务器库快照并接入本地**（用户指示：把服务器数据库复制下来并链接到本地项目）：①**快照**——容器内 SQLite `.backup` API 一致性导出（WAL 下不可 `cp`）→ `docker cp` → scp；`quick_check=ok`、`alembic_version=p0q1r2s3t4u5`；行数与导出时刻一致（members 139 / attendance_records 2644 / match_data 7920 / schedules 40 / recordings 4035 / operation_logs 3553），本地与服务器 sha256 一致（`1f57579d…`）；②**接线**——存入 `backend/data/nsh-server-20261124.db`（`.gitignore` 的 `*.db` + `data/` 覆盖，不入库），`start.bat` 的 `PROD_SNAPSHOT` 由 `nsh-server-20261015.db`（文件已不存在、此前静默回退 dev 库）改为实际文件名；采用**字节级替换**（3461→3461 字节、`git diff --numstat` 为 1/1、GBK 校验通过），未走「解码→重编码」；`DB_MODE` 维持 `prod`，启动跳过 `init_db`，登录用生产账号；③**清理**——服务器 `~/nsh-server-20261124.db` 临时副本已删除（`~/backups` 每日备份仍在） | 本地环境 |
 | 2026-11-24 | 常驻库新增「编外」成员类型（`external`）与导出类型多选（用户需求，四项口径经确认）：①后端状态常量/模型/校验扩展三值，列表统计新增 `external_count` 且职业筛选按实际状态计数；②Excel/PNG 导出支持 `statuses` 多选，状态标签与排序按正式→替补→编外，PNG 增加「（编外）」角标与分区统计；③Excel 导入识别编外并更新模板；④前端新增 `MemberExportDialog`，状态标签/标签色集中映射并覆盖常驻库/出勤/排表/改名类型；⑤编外不参与一键导入正式与替补候选，可在「导入成员」手动导入；新增后端外部状态用例、前端常量断言；验证：后端全量 pytest + ruff check/format 通过，前端 eslint / vitest 88 / vue-tsc + vite build 通过 | 常驻库、出勤、排表、导出 |
+| 2026-12-05 | **常驻表模板与首发/替补导入**（用户需求：历史排表导入中增加最常用阵容模板，每位置可设首发与替补，首发缺席自动上替补）：①后端新增 `lineup_templates` 表（帮会级 1:1，10 队 × 6 槽 JSON，每槽首发+替补，Alembic `q1r2s3t4u5v6`）+ `lineup_template_service`（读写/成员选项/导入）+ `api/v1/lineup_templates.py`（GET/PUT/成员选项，require_admin）+ `lineups.py` 新增 `POST /import-template`；②导入规则：选中队伍逐槽「首发出勤→首发；否则替补出勤→替补；否则留空」，同一成员按队伍/槽位顺序先到先得（含当前排表其他小队已占用成员），未选中小队不受影响；③前端新增 `LineupTemplateDialog`（分组折叠编辑 60 位置 × 2 下拉，入口在常驻库页工具栏「常驻表」按钮；位置下拉为 `LineupTemplateMemberSelect`，按职业分组，下拉内可点选职业或输入姓名/职业过滤）与 `TeamSelectGrid`（自 ImportHistoryDialog 抽出的通用小队选择网格），导入对话框来源增加「常驻表」并显示已设置位置数；④`POST /lineup-template/export-image` 一键导出 PNG（`utils/lineup_template_image.py`，Pillow 绘制 10 队 × 6 位置，含首发/替补/职业；导出当前编辑内容无需先保存，姓名按常驻库当前值规范化）；⑤测试 `test_lineup_template.py` 15 用例；⑥删除帮会级联清理常驻表；⑦文档联动：database-design v1.12（§2.13）、design-document v2.11、README、CHANGELOG、backend/frontend docs | 排表、常驻表、前端、文档 |
+| 2026-12-05 | 出勤导入弹窗新增职业筛选（用户需求）：`ImportMemberDialog` 搜索框旁新增职业下拉（与搜索并排、窄屏折行），`SubstituteImportDialog` 新增职业下拉；筛选口径与常驻库列表一致（主职业或副职业命中）；纯前端过滤，无后端改动；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 | 出勤、前端 |
 
 ---
 

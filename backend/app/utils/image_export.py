@@ -47,7 +47,8 @@ _FONT_CANDIDATES = [
 ]
 
 
-def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+def load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    """加载中文字体（成员导出与常驻表导出共用）。"""
     for path in _FONT_CANDIDATES:
         if os.path.exists(path):
             return ImageFont.truetype(path, size)
@@ -64,11 +65,11 @@ def draw_members_png(members: list[Member], guild_name: str | None = None) -> by
     if len(members) > MAX_IMAGE_MEMBERS:
         raise ValueError(f"成员数超过 {MAX_IMAGE_MEMBERS} 人长图上限，请按职业筛选后分批导出")
 
-    title_font = _load_font(26)
-    sub_font = _load_font(13)
-    section_font = _load_font(18)
-    name_font = _load_font(16)
-    note_font = _load_font(11)
+    title_font = load_font(26)
+    sub_font = load_font(13)
+    section_font = load_font(18)
+    name_font = load_font(16)
+    note_font = load_font(11)
 
     buckets: dict[str, list[Member]] = {}
     for member in members:

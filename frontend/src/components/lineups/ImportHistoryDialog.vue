@@ -1,72 +1,42 @@
-<!-- 行数豁免（连续逻辑）：导入历史排表两步流程（选赛程 → 按小队多选）一体化｜登记见 .agent/rules/file-length-rule.md 豁免清单 -->
+<!-- 导入排表：来源可选常驻表或历史赛程，按小队多选导入。 -->
 <template>
-  <el-dialog
-    v-model="visible"
-    title="导入历史排表"
-    width="min(760px, 94vw)"
-    append-to-body
-    :close-on-click-modal="false"
-  >
-    <SkeletonTable v-if="showSkeleton && !history.length" variant="table" :rows="5" />
-    <EmptyState v-else-if="!history.length" description="暂无其他赛程的排表数据" :image-size="80" />
+  <el-dialog v-model="visible" title="导入排表" width="min(760px, 94vw)" append-to-body :close-on-click-modal="false">
+    <SkeletonTable v-if="showSkeleton" variant="table" :rows="5" />
 
     <template v-else>
-      <!-- 第一步：选择历史赛程 -->
-      <p class="dialog-tip">选择历史赛程：</p>
-      <el-select
-        aria-label="请选择历史赛程"
-        v-model="selectedSchedule"
-        placeholder="请选择历史赛程"
-        style="width: 100%"
-      >
+      <!-- 第一步：选择来源（常驻表 / 历史赛程） -->
+      <p class="dialog-tip">选择来源：</p>
+      <el-select v-model="selectedSource" placeholder="请选择来源" style="width: 100%">
+        <el-option :value="TEMPLATE_ID" label="常驻表（最常用阵容）" />
         <el-option v-for="h in history" :key="h.schedule_id" :value="h.schedule_id" :label="scheduleLabel(h)" />
       </el-select>
 
       <!-- 第二步：按小队多选 -->
-      <template v-if="current">
-        <div class="team-toolbar">
-          <span class="dialog-tip">选择要导入的小队（可多选）：</span>
-          <span class="team-toolbar__actions">
-            <el-button link type="primary" size="small" @click="selectAll">全选</el-button>
-            <el-button link size="small" @click="clearAll">清空</el-button>
-          </span>
+      <template v-if="selectedSource !== null">
+        <div v-if="isTemplate" class="template-bar">
+          <el-tag v-if="templateEmpty" type="warning" effect="light" size="small"
+            >常驻表尚未设置（可在常驻库页设置）</el-tag
+          >
+          <span v-else class="template-bar__tip">已设置 {{ templatePlaced }} 个位置的首发/替补</span>
         </div>
 
-        <div class="group-list">
-          <div v-for="g in groups" :key="g.category" class="team-group" :class="`team-group--${g.type}`">
-            <div class="team-group__header">
-              <span class="team-group__dot" />
-              {{ g.label }}
-              <span class="team-group__meta">{{ g.teams.length }}队 · 6人</span>
-            </div>
-            <div class="team-grid">
-              <label
-                v-for="t in g.teams"
-                :key="t.category + t.team_index"
-                class="team-card"
-                :class="{ selected: selectedTeams.has(teamKey(t.category, t.team_index)) }"
-              >
-                <el-checkbox
-                  :model-value="selectedTeams.has(teamKey(t.category, t.team_index))"
-                  @change="(v: boolean | string | number) => toggleTeam(t.category, t.team_index, !!v)"
-                >
-                  <span class="team-card__title">{{ t.category }} {{ t.team_index + 1 }} 队</span>
-                </el-checkbox>
-              </label>
-            </div>
-          </div>
-        </div>
+        <TeamSelectGrid v-model="selectedTeams" :teams="currentTeams" />
 
         <p class="dialog-hint">
-          导入规则：仅当前候选池（出勤正常）中出现的成员按原位置排入，未出现的槽位留空，其余小队不受影响。
+          <template v-if="isTemplate">
+            导入规则：每个位置首发在本场出勤库则上首发；否则替补在出勤库则上替补；都不在则留空。同一成员只排入一次，未选中的小队不受影响。
+          </template>
+          <template v-else>
+            导入规则：仅当前候选池（出勤正常）中出现的成员按原位置排入，未出现的槽位留空，其余小队不受影响。
+          </template>
         </p>
       </template>
     </template>
 
     <template #footer>
       <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" :disabled="selectedTeams.size === 0" :loading="saving" @click="onConfirm">
-        确认导入（{{ selectedTeams.size }} 个小队）
+      <el-button type="primary" :disabled="selectedTeams.length === 0" :loading="saving" @click="onConfirm">
+        确认导入（{{ selectedTeams.length }} 个小队）
       </el-button>
     </template>
   </el-dialog>
@@ -78,91 +48,83 @@ import { ElMessage } from 'element-plus'
 import dayjs from 'dayjs'
 import { useSkeletonLoading } from '@/composables/useSkeletonLoading'
 import SkeletonTable from '@/components/common/SkeletonTable.vue'
-import EmptyState from '@/components/common/EmptyState.vue'
 
-import { getLineupHistory, importLineup } from '@/api/lineups'
-import type { LineupHistoryItem } from '@/types/lineup'
+import { getLineupHistory, getLineupTemplate, importLineup, importLineupTemplate } from '@/api/lineups'
+import type { LineupHistoryItem, LineupTemplateInfo } from '@/types/lineup'
+import TeamSelectGrid from './TeamSelectGrid.vue'
 
 const props = defineProps<{ scheduleId: number }>()
 const emit = defineEmits<{ imported: [] }>()
 const visible = defineModel<boolean>({ required: true })
 
+/** 下拉中「常驻表」的固定选项值（历史赛程使用真实 schedule_id，均 > 0）。 */
+const TEMPLATE_ID = 0
+
 const loading = ref(false)
 const showSkeleton = useSkeletonLoading(loading)
 const saving = ref(false)
 const history = ref<LineupHistoryItem[]>([])
-const selectedSchedule = ref<number | null>(null)
-const selectedTeams = ref<Set<string>>(new Set())
+const template = ref<LineupTemplateInfo | null>(null)
+const selectedSource = ref<number | null>(null)
+const selectedTeams = ref<string[]>([])
 
-/** 四大分组（与排表页一致）。 */
-const GROUPS = [
-  { category: '进攻1', label: '进攻一', type: 'attack' },
-  { category: '进攻2', label: '进攻二', type: 'attack' },
-  { category: '防守1', label: '防守一', type: 'defense' },
-  { category: '防守2', label: '防守二', type: 'defense' },
-]
+const isTemplate = computed(() => selectedSource.value === TEMPLATE_ID)
 
-const current = computed(() => history.value.find((h) => h.schedule_id === selectedSchedule.value) ?? null)
+const currentTeams = computed(() => {
+  if (isTemplate.value) return template.value?.data ?? []
+  return history.value.find((h) => h.schedule_id === selectedSource.value)?.teams ?? []
+})
 
-const groups = computed(() =>
-  GROUPS.map((g) => ({
-    ...g,
-    teams: (current.value?.teams ?? [])
-      .filter((t) => t.category === g.category)
-      .sort((a, b) => a.team_index - b.team_index),
-  })),
+const templateEmpty = computed(
+  () =>
+    !template.value?.data.some((team) =>
+      team.slots.some((slot) => slot.member_id !== null || slot.backup_member_id !== null),
+    ),
 )
+
+const templatePlaced = computed(() => {
+  let count = 0
+  for (const team of template.value?.data ?? []) {
+    for (const slot of team.slots) {
+      if (slot.member_id !== null || slot.backup_member_id !== null) count += 1
+    }
+  }
+  return count
+})
 
 function scheduleLabel(h: LineupHistoryItem): string {
   return `vs ${h.opponent} · ${dayjs(h.match_time).format('MM-DD HH:mm')}`
 }
 
-function teamKey(category: string, teamIndex: number): string {
-  return `${category}:${teamIndex}`
-}
-
-function toggleTeam(category: string, teamIndex: number, checked: boolean) {
-  const next = new Set(selectedTeams.value)
-  if (checked) next.add(teamKey(category, teamIndex))
-  else next.delete(teamKey(category, teamIndex))
-  selectedTeams.value = next
-}
-
-function selectAll() {
-  const next = new Set<string>()
-  for (const t of current.value?.teams ?? []) next.add(teamKey(t.category, t.team_index))
-  selectedTeams.value = next
-}
-
-function clearAll() {
-  selectedTeams.value = new Set()
-}
-
-/** 切换赛程时清空已选小队。 */
-watch(selectedSchedule, () => {
-  selectedTeams.value = new Set()
+/** 切换来源时清空已选小队。 */
+watch(selectedSource, () => {
+  selectedTeams.value = []
 })
 
 watch(visible, async (v) => {
   if (!v) return
   loading.value = true
-  selectedSchedule.value = null
-  selectedTeams.value = new Set()
+  selectedSource.value = null
+  selectedTeams.value = []
   try {
-    history.value = await getLineupHistory(props.scheduleId)
+    const [historyItems, templateInfo] = await Promise.all([getLineupHistory(props.scheduleId), getLineupTemplate()])
+    history.value = historyItems
+    template.value = templateInfo
   } finally {
     loading.value = false
   }
 })
 
 async function onConfirm() {
-  if (!selectedSchedule.value || selectedTeams.value.size === 0) return
+  if (selectedSource.value === null || selectedTeams.value.length === 0) return
   saving.value = true
   try {
-    const res = await importLineup(props.scheduleId, {
-      source_schedule_id: selectedSchedule.value,
-      team_keys: [...selectedTeams.value],
-    })
+    const res = isTemplate.value
+      ? await importLineupTemplate(props.scheduleId, { team_keys: selectedTeams.value })
+      : await importLineup(props.scheduleId, {
+          source_schedule_id: selectedSource.value,
+          team_keys: selectedTeams.value,
+        })
     ElMessage.success(res.message)
     visible.value = false
     emit('imported')
@@ -173,131 +135,23 @@ async function onConfirm() {
 </script>
 
 <style scoped>
-/* .dialog-loading 已迁移为 SkeletonTable 骨架，旧样式清理 */
-
 .dialog-tip {
   color: var(--ink-500);
   font-size: 13px;
   margin: 0 0 8px;
 }
 
-.team-toolbar {
+.template-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 16px;
-}
-
-.team-toolbar .dialog-tip {
-  margin: 0;
-}
-
-.team-toolbar__actions {
-  display: flex;
-  gap: 4px;
-}
-
-.group-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 10px;
-  max-height: 380px;
-  overflow: auto;
-  padding-right: 4px;
-}
-
-.team-group {
-  border: 1px solid var(--edge-soft);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  background: var(--ink-bg-paper);
-  /* 禁止 flex 压缩：窄屏单列时内容超高的分组若被压缩，会因 overflow: hidden 裁掉小队标签 */
-  flex-shrink: 0;
-}
-
-.team-group--attack {
-  border-color: var(--gold-200);
-}
-
-.team-group--defense {
-  border-color: #d5dfe8;
-}
-
-.team-group__header {
-  display: flex;
-  align-items: center;
   gap: 8px;
-  padding: 8px 14px;
-  background: var(--gold-50);
-  border-bottom: 1px solid var(--gold-100);
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--gold-700);
-  letter-spacing: 1px;
+  margin-top: 12px;
 }
 
-.team-group--defense .team-group__header {
-  background: #eef3f8;
-  border-bottom-color: #dde6ee;
-  color: var(--indigo);
-}
-
-.team-group__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--gold-gradient);
-}
-
-.team-group--defense .team-group__dot {
-  background: linear-gradient(135deg, #7b9cc0, var(--indigo));
-}
-
-.team-group__meta {
-  margin-left: auto;
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--ink-400);
-  letter-spacing: 0;
-}
-
-.team-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  padding: 12px 14px;
-}
-
-.team-group--defense .team-grid {
-  grid-template-columns: repeat(2, 1fr);
-}
-
-.team-card {
-  border: 1px solid var(--edge-faint);
-  border-radius: var(--radius-md);
-  padding: 8px 10px;
-  background: var(--ink-bg-cream);
-  cursor: pointer;
-  transition:
-    border-color var(--dur-fast),
-    box-shadow var(--dur-fast);
-}
-
-.team-card:hover {
-  border-color: var(--gold-300);
-  box-shadow: var(--shadow-sm);
-}
-
-.team-card.selected {
-  border-color: var(--gold-400);
-  background: var(--gold-50);
-}
-
-.team-card__title {
+.template-bar__tip {
   font-size: 12px;
-  font-weight: 700;
-  color: var(--ink-700);
+  color: var(--ink-400);
 }
 
 .dialog-hint {
@@ -305,18 +159,5 @@ async function onConfirm() {
   font-size: 12px;
   color: var(--ink-400);
   line-height: 1.6;
-}
-
-/* ===== 移动端适配 ===== */
-@media (max-width: 768px) {
-  .team-toolbar {
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-  .team-grid,
-  .team-group--defense .team-grid {
-    grid-template-columns: 1fr;
-  }
 }
 </style>

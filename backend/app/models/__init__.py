@@ -4,6 +4,7 @@ from app.models.attendance import AttendanceRecord
 from app.models.game_id_request import MemberGameIdRequest
 from app.models.guild import Guild
 from app.models.lineup import Lineup
+from app.models.lineup_template import LineupTemplate
 from app.models.match_data import MatchData
 from app.models.member import Member
 from app.models.operation_log import OperationLog
@@ -17,6 +18,7 @@ __all__ = [
     "AttendanceRecord",
     "Guild",
     "Lineup",
+    "LineupTemplate",
     "MatchData",
     "Member",
     "MemberGameIdRequest",

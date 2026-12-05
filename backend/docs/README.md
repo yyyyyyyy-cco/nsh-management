@@ -9,7 +9,7 @@
 - 多帮会数据隔离（guild_id），每个帮会一个管理员账号 + 一个帮众共享账号
 - JWT 认证 + 角色权限控制（developer/admin/member）
 - 登录限流（5 次失败锁定 5 分钟）
-- 全部业务规则按 database-design.md v1.11 落表
+- 全部业务规则按 database-design.md v1.12 落表
 
 ### 用户场景
 - 开发者：创建帮会、派发账号、删除帮会、全局管理
@@ -22,14 +22,14 @@
 - [x] 后端项目初始化、目录结构搭建（P0）
 - [x] 依赖安装（FastAPI、SQLAlchemy、Pydantic、JWT、Alembic 等）（P0）
 - [x] 数据库配置（异步连接、Session 管理）（P0）
-- [x] 数据模型定义（12 张表，见 database-design.md v1.11）（P0）
+- [x] 数据模型定义（13 张表，见 database-design.md v1.12）（P0）
 - [x] Pydantic Schema 定义（P0）
 - [x] 全局异常处理、CORS 配置（P0）
 - [x] 认证模块：登录/登出/获取用户信息 + 登录限流（含未知账号锁定）（P0）
 - [x] 常驻库 API（CRUD、搜索筛选、Excel 导入、出勤率统计、职业统计）（P1）
 - [x] 联赛日程 API（CRUD、级联创建/删除）（P1）
 - [x] 出勤库 API（导入成员/替补/补人、请假导入、状态管理、职业切换）（P1）
-- [x] 排表 API（候选池、JSON 排表存取、导入历史排表、标题/组备注）（P2）
+- [x] 排表 API（候选池、JSON 排表存取、导入历史排表、常驻表模板与首发/替补导入、标题/组备注）（P2）
 - [x] 录屏审核 API（提交、审核、批量审核、全局进度）（P2）
 - [x] 数据分析 API（CSV 导入解析、6 榜排行、职业 17 项统计、16 项衍生指标、阵营对比、小队分析）（P2）
 - [x] 分析调整 API（小队分析内未排表成员→目标队伍临时分配，仅作用于分析视图）（P2）
@@ -40,7 +40,7 @@
 - [x] Docker 部署（Dockerfile、docker-compose、deploy.sh、entrypoint.sh）（P2）
 
 ### 依赖关系
-- 依赖 database-design.md v1.11（表结构）
+- 依赖 database-design.md v1.12（表结构）
 - 依赖 tech-stack.md（技术选型、requirements.txt）
 - 认证模块是其他所有 API 的前置（依赖注入校验 Token）
 - 排表/录屏/分析依赖赛程模块的级联创建
@@ -56,7 +56,7 @@
 ### 已完成
 - ✅ 项目初始化、目录结构、依赖安装（venv，Python 3.11；本机 3.12 亦可）
 - ✅ 数据库配置（SQLAlchemy 2.0.36 异步 + aiosqlite）
-- ✅ 12 张表模型 + 16 个 Alembic 迁移（data/nsh.db）
+- ✅ 13 张表模型 + 17 个 Alembic 迁移（data/nsh.db）
 - ✅ Pydantic Schema、全局异常处理、CORS
 - ✅ 认证模块（登录/登出/me + 5 次失败锁定 5 分钟 + 未知账号锁定 + 锁定倒计时 remaining_seconds）
 - ✅ 开发者角色（developer，不绑定帮会，可创建帮会/派发账号/删除帮会）
@@ -133,7 +133,7 @@ backend\.venv\Scripts\python.exe -X utf8 backend\scripts\selfcheck_migration_gam
 |------|------|--------|
 | `app/api/v1/` | 薄路由：参数校验 + 调用 service | `progress.md` 目录树 |
 | `app/services/` | 业务逻辑层 | `progress.md` |
-| `app/models/` | SQLAlchemy 模型（12 张表） | `database-design.md` |
+| `app/models/` | SQLAlchemy 模型（13 张表） | `database-design.md` |
 | `app/schemas/` | Pydantic 模型（请求/响应契约） | `design-document-v2.md` |
 | `app/core/` | 配置、数据库、安全等基础设施 | `tech-stack.md` |
 | `app/utils/` | 纯工具函数 | — |
@@ -173,3 +173,4 @@ backend\.venv\Scripts\python.exe -X utf8 backend\scripts\selfcheck_migration_gam
 | 2026-10-14 | 修复「删除帮众后历史排表丢人、候选池显示为补」（用户报告）：①`lineup_service._purge_deleted_members` 增加姓名快照兜底——本场存在「member_id 为空且 is_filler=False」的同名出勤记录时，失效槽位转补人形态保留（member_id 置空、姓名与备注保留），无快照仍照旧清空；②`lineup_attendance.candidate_pool` 三档判定（is_filler → filler；非补人但关联不到成员 → deleted；其余取常驻库状态）；③新增 `tests/test_lineup_member_delete.py` 4 用例（槽位保留并落库 / 候选池 deleted 标记 / 无快照仍清空 / 删除后可直接重新保存）；全量 pytest 通过、ruff 通过 |
 | 2026-10-14 | 出勤记录删除后排表幽灵槽位同步清理（用户报告「删出勤库记录后排表残留无职业槽位」；方案经用户确认）：①两个槽位清理函数（请假/失效）自 `lineup_service` 迁入 `lineup_attendance.py`（`purge_leave_members` / `purge_stale_slots`；原服务临近 300 行硬限，语义同属「出勤→排表」联动）；②`purge_stale_slots` 扩展——补人/快照槽位（member_id 为空且有姓名）的规范化姓名在本场出勤库完全不存在 → 清空（保留备注），与正式成员口径统一；③`test_lineup_member_delete.py` +2 用例、`test_lineup_import.py` 未选中队伍用例前置合法化（补人需在本场出勤库有同名记录）；全量 pytest 通过、ruff 通过 |
 | 2026-11-24 | 常驻库新增「编外」成员类型（`external`）：①`MEMBER_STATUSES` 与 Excel/PNG 状态标签/排序扩展为三类；②统计接口新增 `external_count`，职业筛选下按实际状态计数；③`/members/export` 与 `/members/export-image` 新增 `statuses` 逗号分隔多选参数；④Excel 导入识别「编外 / external / 2」，模板增加编外示例；⑤出勤快捷入口保持仅正式/替补，编外经「导入成员」手动加入；新增 `tests/test_member_external_status.py`、扩展 image 导出用例；全量 pytest 与 ruff 通过 |
+| 2026-12-05 | 新增常驻表模板（帮会级最常用阵容）：①`lineup_templates` 表（10 队 × 6 槽，每槽首发 + 替补，帮会级 1:1，迁移 `q1r2s3t4u5v6`）；②`services/lineup_template_service.py`（读写/成员选项/导入）+ `api/v1/lineup_templates.py`（GET/PUT/成员选项/PNG 导出，require_admin）；③`POST /schedules/{id}/lineup/import-template`——首发在出勤库上首发、否则替补、都不在留空，同一成员按队伍/槽位顺序先到先得；④`POST /lineup-template/export-image` 一键导出阵容图（Pillow，含首发/替补/职业，导出当前编辑内容）；⑤删除帮会级联清理模板；⑥`tests/test_lineup_template.py` 15 用例；全量 pytest、ruff check+format 通过 |

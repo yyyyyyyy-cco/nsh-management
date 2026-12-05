@@ -37,6 +37,7 @@
       <el-button :icon="Upload" @click="$emit('import')">Excel 导入</el-button>
       <el-button :icon="Download" :loading="exporting" @click="$emit('export', 'xlsx')">导出 Excel</el-button>
       <el-button :icon="Download" :loading="exporting" @click="$emit('export', 'png')">导出图片</el-button>
+      <el-button :icon="Grid" @click="$emit('open-template')">常驻表</el-button>
       <el-button type="danger" plain :icon="Delete" :disabled="selectedCount === 0" @click="$emit('batch-delete')">
         批量删除
         <span v-if="selectedCount" class="batch-count num">{{ selectedCount }}</span>
@@ -46,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { Delete, Download, Plus, Search, Upload } from '@element-plus/icons-vue'
+import { Delete, Download, Grid, Plus, Search, Upload } from '@element-plus/icons-vue'
 
 import type { MemberQuery } from '@/api/members'
 import { MEMBER_STATUSES, PROFESSIONS } from '@/utils/constants'
@@ -62,6 +63,7 @@ defineEmits<{
   create: []
   import: []
   export: [format: 'xlsx' | 'png']
+  'open-template': []
   'batch-delete': []
 }>()
 </script>

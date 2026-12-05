@@ -10,6 +10,7 @@ from app.api.v1 import (
     developer,
     game_id_requests,
     guilds,
+    lineup_templates,
     lineups,
     logs,
     match_data,
@@ -32,6 +33,7 @@ api_router.include_router(members.router)
 api_router.include_router(schedules.router)
 api_router.include_router(attendance.router)
 api_router.include_router(lineups.router)
+api_router.include_router(lineup_templates.router)
 api_router.include_router(recording.router)
 api_router.include_router(match_data.router)
 api_router.include_router(config.router)

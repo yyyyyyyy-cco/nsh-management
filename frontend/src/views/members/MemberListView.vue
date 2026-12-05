@@ -13,6 +13,7 @@
             @create="openForm()"
             @import="importVisible = true"
             @export="openExport"
+            @open-template="templateVisible = true"
             @batch-delete="onBatchDelete"
           />
           <MemberTablePanel
@@ -44,6 +45,7 @@
 
     <MemberFormDialog v-model="formVisible" :member="editingMember" @success="load" />
     <MemberImportDialog v-model="importVisible" @success="load" />
+    <LineupTemplateDialog v-model="templateVisible" />
     <MemberExportDialog
       v-model="exportVisible"
       :format="exportFormat"
@@ -64,6 +66,7 @@ import { useMemberList } from '@/composables/useMemberList'
 import type { MemberInfo } from '@/types/member'
 import AttendanceRatePanel from '@/components/members/AttendanceRatePanel.vue'
 import GameIdReviewPanel from '@/components/members/GameIdReviewPanel.vue'
+import LineupTemplateDialog from '@/components/members/LineupTemplateDialog.vue'
 import MemberExportDialog from '@/components/members/MemberExportDialog.vue'
 import MemberFormDialog from '@/components/members/MemberFormDialog.vue'
 import MemberImportDialog from '@/components/members/MemberImportDialog.vue'
@@ -127,6 +130,7 @@ const onMqChange = (e: MediaQueryListEvent) => {
 
 const formVisible = ref(false)
 const importVisible = ref(false)
+const templateVisible = ref(false)
 const editingMember = ref<MemberInfo | null>(null)
 const exportVisible = ref(false)
 const exportFormat = ref<'xlsx' | 'png'>('xlsx')
