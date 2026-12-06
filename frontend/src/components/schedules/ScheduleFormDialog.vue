@@ -69,7 +69,7 @@ const form = reactive({
   opponent: '',
   match_time: '',
   location: '',
-  rounds: 3 as number,
+  rounds: 2 as number,
   result: 'pending' as string,
   round_results: [] as string[],
 })
@@ -86,9 +86,9 @@ watch(
     if (!value) return
     const schedule = props.schedule
     form.opponent = schedule?.opponent || ''
-    form.match_time = schedule?.match_time || (props.defaultDate ? `${props.defaultDate}T19:00:00` : '')
+    form.match_time = schedule?.match_time || (props.defaultDate ? `${props.defaultDate}T20:00:00` : '')
     form.location = schedule?.location || ''
-    form.rounds = schedule?.rounds || 3
+    form.rounds = schedule?.rounds || 2
     form.result = schedule?.result || 'pending'
     form.round_results = schedule?.round_results ? [...schedule.round_results] : []
   },

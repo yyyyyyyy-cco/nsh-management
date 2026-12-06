@@ -629,6 +629,7 @@ nsh-management/
 | 2026-12-05 | 常驻表编辑弹窗增加未保存提醒（UI 优化）：编辑后显示「未保存」标签；关闭弹窗（X/遮罩/取消）时若有未保存改动弹确认（放弃改动/继续编辑），防止误关丢数据；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 | 常驻表、前端 |
 | 2026-12-05 | 出勤库取消 60 人上限（用户需求）：①后端移除 `MAX_NORMAL_COUNT` 与 `check_normal_capacity`（补人 + 正式/替补/导入成员 4 处校验），统计接口去掉 `gap` 字段；②前端统计条去掉「缺口（60 人上限）」、类型与初始值同步；③`test_attendance_import_paths.py` 上限用例改为「61 人全部导入成功」；④口径同步 design-document v2.12、database-design v1.12 补记、ai-context §8.4（原上限绕过漏洞随上限取消而失效）；排表仍固定 60 槽，超出人员为候补 | 出勤、前端、文档 |
 | 2026-12-05 | 录屏链接提交支持平台分享文案（用户反馈：B 站「【标题】https://…」格式无法提交）：①后端 `RecordingSubmit` 去掉 `^https?://` 锚定校验，改为从文本提取第一个 http/https 链接（RFC 3986 字符集，遇空白/中文停止），输入上限放宽至 1024、提取后链接仍限 512 字符；②前端提交前同口径提取并提示（无链接/超长不提交），输入框占位改为「粘贴录屏链接或分享文案」；③新增 `test_recording_submit_url.py` 5 用例；④文档同步 design-document v2.13、backend/frontend docs、CHANGELOG | 录屏、前端、后端、文档 |
+| 2026-12-06 | 创建赛程默认值调整（用户需求）：`ScheduleFormDialog.vue` 默认比赛时间由 `19:00` 改为 `20:00`、默认局数由 3 改为 2（含 `form.rounds` 初始值与弹窗打开时的回填兜底）；编辑态 `roundsCount` 兜底未动（仅 `isEdit` 下渲染，且编辑时 `schedule.rounds` 必有值）。后端 `ScheduleCreate.rounds` 为必填无默认值，无需改动；无测试涉及该组件。验证：`vue-tsc -b` exit 0、前端 vitest 88 passed / 9 文件 | 赛程、前端 |
 
 ---
 
