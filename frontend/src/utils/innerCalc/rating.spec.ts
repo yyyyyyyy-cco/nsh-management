@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { InnerCalcBook } from './book'
-import pack from './data/v4.2.2.1.json'
+import pack from './packs/v4.2.2.1.json'
 import { calculateRating, createDefaultInputs, evaluateRating } from './index'
 import type { InnerCalcPack } from './types'
 
@@ -57,6 +57,11 @@ describe('内功评级门面（默认配置）', () => {
   it('参考表：内功收益 20 项、周天 12 项、满值词条 9×2、评级档位 7 档', () => {
     expect(result.sets[0].innerRef).toHaveLength(20)
     expect(result.sets[0].innerRef[0].group).toBe('稀有/特殊类')
+    expect(result.sets[0].innerRef[19].group).toBe('土属性')
+    expect(result.sets[1].innerRef).toHaveLength(20)
+    expect(result.sets[1].innerRef[0].group).toBe('稀有/特殊类')
+    expect(result.sets[1].innerRef[19].group).toBe('土属性')
+    expect(result.sets[1].innerRef.every((row) => row.group !== '')).toBe(true)
     expect(result.sets[0].heavenRef).toHaveLength(12)
     expect(result.affixRef).toHaveLength(9)
     expect(result.defenseRef).toHaveLength(9)

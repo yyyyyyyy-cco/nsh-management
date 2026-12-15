@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import fixture from './__fixtures__/v4.2.2.1.cached.json'
 import { InnerCalcBook } from './book'
-import pack from './data/v4.2.2.1.json'
+import pack from './packs/v4.2.2.1.json'
 import type { InnerCalcPack } from './types'
 
 const book = new InnerCalcBook(pack as unknown as InnerCalcPack)

@@ -6,7 +6,7 @@
   backend/.venv/Scripts/python.exe scripts/extract_inner_skill_calc.py <xlsx> --version 4.2.2.1 --updated-at 2026-12-08
 
 输出：
-  frontend/src/utils/innerCalc/data/v<version>.json          —— 公式图：闭包内非空单元格 + 用到的 LAMBDA 定义
+  frontend/src/utils/innerCalc/packs/v<version>.json          —— 公式图：闭包内非空单元格 + 用到的 LAMBDA 定义
   frontend/src/utils/innerCalc/__fixtures__/v<version>.cached.json —— 缓存值对拍 fixture（含 WPS 旧缓存 stale 清单）
 抽取范围 = 从「内功评级计算器」输出单元格出发的引用闭包（含 LAMBDA 定义体内的引用）；
 首版仅内功评级核心：未被引用的武蕴灵窍、装备换装对比等区域不会进入数据包。
@@ -21,7 +21,7 @@ from collections import deque
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "frontend" / "src" / "utils" / "innerCalc" / "data"
+DATA_DIR = ROOT / "frontend" / "src" / "utils" / "innerCalc" / "packs"
 FIXTURE_DIR = ROOT / "frontend" / "src" / "utils" / "innerCalc" / "__fixtures__"
 SHEETS = ["内功评级计算器", "计算器主体", "计算器副本", "pvp简略计算", "固定数据库"]
 SHEET_ORDER = {s: i for i, s in enumerate(SHEETS)}
@@ -63,7 +63,7 @@ def build_targets() -> list[tuple[str, str]]:
     add(R, [f"{c}{r}" for r in range(41, 69) for c in "BCDEFGHI"])
     add(R, ["J7", "J8", "J11", "J12"])
     for model in (M, C):
-        add(model, [f"H{r}" for r in range(21, 41)] + [f"G{r}" for r in (21, 27, 31, 34, 38)])
+        add(model, [f"{c}{r}" for r in range(21, 41) for c in "GH"])
         add(model, [f"{c}{r}" for r in range(21, 41) for c in "IJK"])
         add(model, [f"{c}{r}" for r in range(42, 55) for c in "NOP"])
     add(M, ["B3"])

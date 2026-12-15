@@ -82,4 +82,18 @@ describe('InnerCalcView', () => {
     expect(text).toContain('8,117')
     expect(text).not.toContain('8,862')
   })
+
+  it('修改武蕴灵窍消耗点后，灵窍与增伤类评分实时更新', async () => {
+    mountView()
+    await flushPromises()
+    const wyInputs = Array.from(document.body.querySelectorAll<HTMLInputElement>('.wy-input__num input'))
+    expect(wyInputs.length).toBe(19)
+    const points = wyInputs.find((el) => el.value === '78')
+    if (!points) throw new Error('未找到「武蕴点」输入框（默认 78）')
+    await typeInto(points, '100')
+    const text = document.body.textContent || ''
+    // 每点 +0.1% → 100 点得 1,000 分；百战魂受 1+G67+G68 稀释：842 → 835
+    expect(text).toContain('1,000')
+    expect(text).toContain('835')
+  })
 })

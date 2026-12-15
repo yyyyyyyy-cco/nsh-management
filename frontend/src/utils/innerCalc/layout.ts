@@ -150,13 +150,13 @@ export const AVG_DEFENSE_GAIN_CELL = 'I7'
 
 /** 内功收益查询（主体/副本同布局）：分类合并区段 + 行号范围。 */
 export const INNER_REF_GROUPS = [
-  { labelCell: 'G21', rows: [21, 22, 23, 24, 25, 26] },
-  { labelCell: 'G27', rows: [27, 28, 29, 30] },
-  { labelCell: 'G31', rows: [31, 32, 33] },
-  { labelCell: 'G34', rows: [34, 35, 36, 37] },
-  { labelCell: 'G38', rows: [38, 39, 40] },
+  { rows: [21, 22, 23, 24, 25, 26] },
+  { rows: [27, 28, 29, 30] },
+  { rows: [31, 32, 33] },
+  { rows: [34, 35, 36, 37] },
+  { rows: [38, 39, 40] },
 ]
-export const INNER_REF_COLS = { name: 'H', share: 'I', gain: 'J', lingyun: 'K' } as const
+export const INNER_REF_COLS = { group: 'G', name: 'H', share: 'I', gain: 'J', lingyun: 'K' } as const
 export const HEAVEN_REF_ROWS = Array.from({ length: 12 }, (_, i) => 43 + i)
 export const HEAVEN_REF_COLS = { label: 'N', value: 'O', gain: 'P' } as const
 

@@ -10,26 +10,19 @@ import {
   HEAVEN_DEFS,
   HEAVEN_REF_COLS,
   HEAVEN_REF_ROWS,
-  INNER_REF_COLS,
-  INNER_REF_GROUPS,
   SET_CELLS,
   SHEET_BODY,
   SHEET_COPY,
   SHEET_RATING,
   type HeavenKey,
 } from './layout'
+import { readInnerRef, type InnerSkillRow } from './innerRef'
 import { buildOverrides, readLists, type RatingInputs } from './rating'
 import type { Scalar } from './values'
 import { readWuyun, type WuyunResult } from './wuyun'
 import { WUYUN_SCORE_CELLS } from './wuyunLayout'
 
-export interface InnerSkillRow {
-  group: string
-  name: string
-  share: number | string
-  gain: number
-  lingyun: number
-}
+export type { InnerSkillRow } from './innerRef'
 
 export interface HeavenRow {
   label: string
@@ -99,24 +92,6 @@ function num(v: Scalar): number {
 
 function text(v: Scalar): string {
   return typeof v === 'string' ? v : ''
-}
-
-function readInnerRef(read: CellReader, model: string): InnerSkillRow[] {
-  const rows: InnerSkillRow[] = []
-  for (const group of INNER_REF_GROUPS) {
-    const groupName = text(read(model, group.labelCell)).replace(/\s+/g, '')
-    for (const row of group.rows) {
-      const share = read(model, `${INNER_REF_COLS.share}${row}`)
-      rows.push({
-        group: groupName,
-        name: text(read(model, `${INNER_REF_COLS.name}${row}`)),
-        share: typeof share === 'number' ? share : text(share),
-        gain: num(read(model, `${INNER_REF_COLS.gain}${row}`)),
-        lingyun: num(read(model, `${INNER_REF_COLS.lingyun}${row}`)),
-      })
-    }
-  }
-  return rows
 }
 
 function readSet(read: CellReader, index: number): SetResult {
