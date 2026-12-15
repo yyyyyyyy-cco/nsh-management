@@ -48,6 +48,10 @@ describe('InnerCalcView', () => {
     expect(text).toContain('7,038')
     expect(text).toContain('拆之巅、傲世间')
     expect(text).toContain('空拆评分')
+    expect(text).toContain('武蕴灵窍计算')
+    expect(text).toContain('2,777')
+    expect(text).toContain('2,040')
+    expect(text).toContain('怒浪惊涛（纯对单）')
   })
 
   it('修改第一套攻击词条数值后，页面评分实时重算', async () => {

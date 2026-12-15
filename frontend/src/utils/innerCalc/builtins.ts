@@ -140,6 +140,23 @@ const COUNTIF: Builtin = (args) => {
   return count
 }
 
+const SUMIF: Builtin = (args) => {
+  const criteria = argScalar(args, 1)
+  if (isError(criteria)) return criteria
+  const range = flatten([args[0] ?? null])
+  const sumRange = args.length >= 3 ? flatten([args[2] ?? null]) : range
+  let total = 0
+  for (let i = 0; i < range.length; i += 1) {
+    const cell = range[i] ?? null
+    if (isError(cell)) continue
+    if (!scalarEquals(cell, criteria)) continue
+    const value = sumRange[i] ?? null
+    if (isError(value)) return value
+    if (typeof value === 'number') total += value
+  }
+  return total
+}
+
 export const BUILTINS: Record<string, Builtin> = {
   SUM,
   AVERAGE,
@@ -150,4 +167,5 @@ export const BUILTINS: Record<string, Builtin> = {
   VLOOKUP,
   XLOOKUP,
   COUNTIF,
+  SUMIF,
 }

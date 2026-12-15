@@ -59,6 +59,9 @@ def build_targets() -> list[tuple[str, str]]:
     add(R, [f"E{r}" for r in slots] + [f"F{r}" for r in slots])
     add(R, [f"{c}{r}" for rows in (range(17, 26), range(31, 40)) for r in rows for c in "OS"])
     add(R, ["R3", "R4"])
+    # 武蕴灵窍计算参考（第 41-68 行整块 + 灵窍评分汇总 J7/J8/J11/J12）
+    add(R, [f"{c}{r}" for r in range(41, 69) for c in "BCDEFGHI"])
+    add(R, ["J7", "J8", "J11", "J12"])
     for model in (M, C):
         add(model, [f"H{r}" for r in range(21, 41)] + [f"G{r}" for r in (21, 27, 31, 34, 38)])
         add(model, [f"{c}{r}" for r in range(21, 41) for c in "IJK"])

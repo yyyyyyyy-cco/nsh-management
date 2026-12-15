@@ -2,6 +2,7 @@
 import type { InnerCalcSession } from './book'
 import { HEAVEN_DEFS, INPUT_CELLS, LIST_CELLS, SET_CELLS, SHEET_RATING, type HeavenKey } from './layout'
 import type { Scalar } from './values'
+import { WUYUN_INPUT_CELLS, WUYUN_TOGGLE_CELLS } from './wuyunLayout'
 
 export interface SlotInput {
   name: string
@@ -21,6 +22,10 @@ export interface RatingInputs {
   duration: number
   morale: number
   sets: [SetInputs, SetInputs]
+  /** 武蕴灵窍开关（键为单元格地址如 C43，值 有/无） */
+  wuyunToggles: Record<string, string>
+  /** 武蕴灵窍数值（键为单元格地址如 D43 / C67） */
+  wuyunNumbers: Record<string, number>
 }
 
 const ratingKey = (a1: string): string => `${SHEET_RATING}!${a1}`
@@ -51,11 +56,17 @@ export function readDefaultInputs(session: InnerCalcSession): RatingInputs {
       defense: cells.defense.map((row) => asNum(session.get(ratingKey(row.value)))),
     }
   }) as [SetInputs, SetInputs]
+  const wuyunToggles: Record<string, string> = {}
+  for (const cell of WUYUN_TOGGLE_CELLS) wuyunToggles[cell] = asText(session.get(ratingKey(cell)))
+  const wuyunNumbers: Record<string, number> = {}
+  for (const inp of WUYUN_INPUT_CELLS) wuyunNumbers[inp.cell] = asNum(session.get(ratingKey(inp.cell)))
   return {
     className: asText(session.get(INPUT_CELLS.className)),
     duration: asNum(session.get(INPUT_CELLS.duration)),
     morale: asNum(session.get(INPUT_CELLS.morale)),
     sets,
+    wuyunToggles,
+    wuyunNumbers,
   }
 }
 
@@ -85,6 +96,8 @@ export function buildOverrides(inputs: RatingInputs): Record<string, Scalar> {
       overrides[ratingKey(row.value)] = set.defense[idx] ?? 0
     })
   })
+  for (const [cell, value] of Object.entries(inputs.wuyunToggles)) overrides[ratingKey(cell)] = value
+  for (const [cell, value] of Object.entries(inputs.wuyunNumbers)) overrides[ratingKey(cell)] = value
   return overrides
 }
 

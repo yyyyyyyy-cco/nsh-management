@@ -27,6 +27,11 @@
       <b class="result-empty__score">{{ fmtScore(result.emptyTotal) }}</b>
       <el-tag size="small" type="info" effect="plain">{{ result.emptyGrade }}</el-tag>
     </div>
+    <div class="result-empty result-wuyun">
+      <span class="result-empty__label">灵窍评分（武蕴）</span>
+      <b class="result-empty__score">{{ fmtScore(result.wuyunScore) }}</b>
+      <span class="result-wuyun__sub">空拆 {{ fmtScore(result.wuyunEmptyScore) }}</span>
+    </div>
     <p class="result-meta">
       内功总特效 {{ fmtPercent(result.effect) }} · 总增伤 ×{{ result.damageBoost.toFixed(3) }} · 100 分 ≈ 1% 输出收益
     </p>
@@ -137,6 +142,15 @@ const breakdown = computed(() => [
   font-family: var(--font-num);
   font-size: 15px;
   color: var(--ink-900);
+}
+
+.result-wuyun {
+  margin-top: 6px;
+}
+
+.result-wuyun__sub {
+  font-size: 12px;
+  color: var(--ink-500);
 }
 
 .result-meta {
