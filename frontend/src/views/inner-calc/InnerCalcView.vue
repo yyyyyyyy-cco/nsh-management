@@ -50,6 +50,12 @@
       </section>
     </div>
 
+    <InnerWuyunPanel
+      v-model:toggles="inputs.wuyunToggles"
+      v-model:numbers="inputs.wuyunNumbers"
+      :wuyun="result.wuyun"
+    />
+
     <InnerReferencePanel :result="result" />
   </div>
 </template>
@@ -58,6 +64,7 @@
 import InnerBuildCard from './InnerBuildCard.vue'
 import InnerReferencePanel from './InnerReferencePanel.vue'
 import InnerResultCard from './InnerResultCard.vue'
+import InnerWuyunPanel from './InnerWuyunPanel.vue'
 import { useInnerCalc } from './useInnerCalc'
 
 const { meta, inputs, result, reset } = useInnerCalc()

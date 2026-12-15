@@ -36,6 +36,8 @@ export interface SetCells {
   defenseTotal: string
   attackAvg: string
   defenseAvg: string
+  wuyunScore: string
+  wuyunEmptyScore: string
 }
 
 export const HEAVEN_DEFS: Array<{ key: HeavenKey; label: string; options: string[] }> = [
@@ -98,6 +100,8 @@ export const SET_CELLS: [SetCells, SetCells] = [
     defenseTotal: 'U26',
     attackAvg: 'P27',
     defenseAvg: 'T27',
+    wuyunScore: 'J7',
+    wuyunEmptyScore: 'J11',
   },
   {
     heaven: {
@@ -120,6 +124,8 @@ export const SET_CELLS: [SetCells, SetCells] = [
     defenseTotal: 'U40',
     attackAvg: 'P41',
     defenseAvg: 'T41',
+    wuyunScore: 'J8',
+    wuyunEmptyScore: 'J12',
   },
 ]
 

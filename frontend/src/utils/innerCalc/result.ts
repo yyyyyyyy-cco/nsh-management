@@ -20,6 +20,8 @@ import {
 } from './layout'
 import { buildOverrides, readLists, type RatingInputs } from './rating'
 import type { Scalar } from './values'
+import { readWuyun, type WuyunResult } from './wuyun'
+import { WUYUN_SCORE_CELLS } from './wuyunLayout'
 
 export interface InnerSkillRow {
   group: string
@@ -70,6 +72,8 @@ export interface SetResult {
   heavenScores: Record<HeavenKey, number>
   attackGains: number[]
   defenseGains: number[]
+  wuyunScore: number
+  wuyunEmptyScore: number
   innerRef: InnerSkillRow[]
   heavenRef: HeavenRow[]
 }
@@ -82,6 +86,7 @@ export interface RatingResult {
   avgDefenseGain: number
   grades: { offense: GradeBandRow[]; empty: GradeBandRow[] }
   lists: { classes: string[]; rare: string[]; normal: string[] }
+  wuyun: WuyunResult
   version: string
   updatedAt: string
 }
@@ -147,6 +152,8 @@ function readSet(read: CellReader, index: number): SetResult {
     heavenScores,
     attackGains: cells.attack.map((row) => num(rating(row.score))),
     defenseGains: cells.defense.map((row) => num(rating(row.score)) * defenseFactor),
+    wuyunScore: num(rating(cells.wuyunScore)),
+    wuyunEmptyScore: num(rating(cells.wuyunEmptyScore)),
     innerRef: readInnerRef(read, model),
     heavenRef: HEAVEN_REF_ROWS.map((row) => ({
       label: text(read(model, `${HEAVEN_REF_COLS.label}${row}`)),
@@ -183,6 +190,7 @@ export function evaluateRating(book: InnerCalcBook, inputs: RatingInputs): Ratin
     avgDefenseGain: num(rating(AVG_DEFENSE_GAIN_CELL)),
     grades: { offense: buildBands(GRADE_CELLS.offense), empty: buildBands(GRADE_CELLS.empty) },
     lists: readLists(session),
+    wuyun: readWuyun(read, SHEET_RATING, WUYUN_SCORE_CELLS.score, WUYUN_SCORE_CELLS.emptyScore),
     version: book.pack.meta.version,
     updatedAt: book.pack.meta.updatedAt,
   }

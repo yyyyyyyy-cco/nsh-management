@@ -39,7 +39,7 @@
 - [x] 游戏 ID 改名页面与常驻库改名审核 Tab（帮众提交申请/查看记录；管理员通过或驳回；个人战绩与成员详情支持合并新旧 ID）（P1）
 - [x] 帮众首页（/member-home：帮会战绩看板（战绩统计卡 + 最近比赛结果 + 数据亮点（MVP/数据之王））+ 录屏待办状态条 + 快捷入口；帮众登录默认落点）（P1）
 - [x] 使用指南（顶栏问号入口 + 弹窗：快速上手 / 页面详解（12 个页面逐步引导，可一键跳转）/ 常见问题 / 角色差异；内容按角色过滤、移动端全屏）（P2）
-- [x] 内功评级页面（/inner-calc，登录后全角色可用：拆塔内功计算器网页版——两套搭配评分/评级/空拆、内功收益查询、周天收益参考、词条满值收益、评级区间；公式引擎 utils/innerCalc + 数据包 v4.2.2.1，更新时由抽取脚本重建；首版不含武蕴灵窍、装备换装对比与 pvp 简略计算）（P1）
+- [x] 内功评级页面（/inner-calc，登录后全角色可用：拆塔内功计算器网页版——两套搭配评分/评级/空拆、武蕴灵窍计算、内功收益查询、周天收益参考、词条满值收益、评级区间；公式引擎 utils/innerCalc + 数据包 v4.2.2.1，更新时由抽取脚本重建；暂不含装备换装对比与 pvp 简略计算）（P1）
 
 ### 依赖关系
 - 依赖 ui-style-guide.md（视觉规范）与 design-document-v2.md（页面结构）
@@ -233,3 +233,4 @@ npm --prefix frontend run build:only -- --emptyOutDir=false
 | 2026-12-05 | 出勤库取消 60 人上限（用户需求）：统计条去掉「缺口（60 人上限）」项，只显示总人数/正常/请假；导入成员/替补/补人不再受人数拦截；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 |
 | 2026-12-05 | 录屏链接输入支持粘贴平台分享文案：提交前自动提取其中的 http/https 链接（无链接或超长给出提示），输入框占位改为「粘贴录屏链接或分享文案」；验证：eslint / vitest 88 / vue-tsc + vite build / prettier 通过 |
 | 2026-12-15 | 新增「内功评级」页面（用户需求：把拆塔内功计算器 Excel 做成网页工具，表更新后由用户提供新版 Excel 维护数据包）：新增 `utils/innerCalc/`（迷你 Excel 公式引擎 + 公式图工作簿 + 评级门面 + 数据包 v4.2.2.1 + 对拍 fixture，含 3 个 spec）与 `views/inner-calc/`（InnerCalcView + 输入/结果/参考表组件 + useInnerCalc/format + 组件测试）；路由 `/inner-calc` 登录后全角色可用（开发者白名单 allowDeveloper）并加侧边栏入口；验证：eslint / vitest 111 passed / vue-tsc + vite build / prettier 通过 |
+| 2026-12-15 | 内功评级追加「武蕴灵窍计算」（用户需求）：数据包扩充武蕴灵窍区块（1411 个非空单元格）+ 求值器新增 SUMIF；引擎新增武蕴灵窍输入/结果结构，新增 InnerWuyunPanel 面板（开关/数值实时重算）并在结果卡显示灵窍评分；测试 +3（vitest 114 passed / 13 文件）；eslint / vue-tsc + vite build / prettier 通过 |

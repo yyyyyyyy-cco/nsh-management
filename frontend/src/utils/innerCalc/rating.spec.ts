@@ -112,3 +112,49 @@ describe('内功评级门面（修改输入后重算）', () => {
     expect(after).toBeLessThan(before)
   })
 })
+
+describe('武蕴灵窍计算', () => {
+  const base = createDefaultInputs(book)
+
+  it('默认输入与灵窍评分（J7/J11 = 2777 / 2040）', () => {
+    const r = evaluateRating(book, base)
+    expect(base.wuyunToggles.C43).toBe('有')
+    expect(base.wuyunToggles.C46).toBe('无')
+    expect(base.wuyunNumbers.D43).toBe(0.121)
+    expect(base.wuyunNumbers.C67).toBe(78)
+    expect(r.wuyun.score).toBe(2777)
+    expect(r.wuyun.emptyScore).toBe(2040)
+    expect(r.sets[0].wuyunScore).toBe(2777)
+    expect(r.sets[1].wuyunEmptyScore).toBe(2040)
+    expect(r.wuyun.damage).toHaveLength(5)
+    expect(r.wuyun.boost).toHaveLength(8)
+    expect(r.wuyun.damage[0].title).toBe('怒浪惊涛（纯对单）')
+    expect(r.wuyun.damage[0].rows.map((row) => row.score)).toEqual([2017, 1280, 504])
+    expect(r.wuyun.damage[0].rows[0].emptyScore).toBe(1280)
+  })
+
+  it('勾选「有」增加灵窍评分，取消则不变（表内 SUMIF 只统计到第 63 行）', () => {
+    const on = structuredClone(base)
+    on.wuyunToggles.C57 = '有'
+    expect(evaluateRating(book, on).wuyun.score).toBe(3959)
+    expect(evaluateRating(book, on).wuyun.emptyScore).toBe(3222)
+
+    const off = structuredClone(base)
+    off.wuyunToggles.C64 = '无'
+    expect(evaluateRating(book, off).wuyun.score).toBe(2777)
+  })
+
+  it('消耗武蕴点影响增伤类期望（稀释）与自身评分', () => {
+    const inputs = structuredClone(base)
+    inputs.wuyunNumbers.C67 = 100
+    const r = evaluateRating(book, inputs)
+    const points = r.wuyun.boost.find((item) => item.key === 'wuyun-points')
+    const baizhanhun = r.wuyun.boost.find((item) => item.key === 'baizhanhun')
+    const xunying = r.wuyun.boost.find((item) => item.key === 'xunying')
+    expect(points?.rows[0].score).toBe(1000)
+    // 百战魂按 1+G67+G68 稀释：78 点 → 842，100 点 → 835
+    expect(baizhanhun?.rows[0].score).toBe(835)
+    // 巡影无锋按固定 10% 除数，不受武蕴点影响
+    expect(xunying?.rows[0].score).toBe(1182)
+  })
+})
