@@ -68,6 +68,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
           '排表：把候选人拖入 10 队 × 6 槽位并保存',
           '录屏审核：逐条或批量审核帮众提交的录屏链接',
           '数据分析：导入比赛 CSV，浏览各分析 Tab，可生成战报海报',
+          '内功评级：选择周天 / 内功 / 词条查看评分与武蕴灵窍',
         ],
       },
       {
@@ -78,12 +79,17 @@ export const GUIDE_SECTIONS: GuideSection[] = [
           '联赛总览：为每局提交录屏链接',
           '个人战绩：按游戏 ID 查询历史数据',
           '修改游戏 ID：提交改名申请（管理员审核）',
+          '内功评级：搭配拆塔内功并查看评分',
         ],
       },
       {
         title: '开发者：初始化与审计',
         roles: ['developer'],
-        steps: ['系统配置：创建帮会、派发账号', '系统日志：查看操作审计与错误统计'],
+        steps: [
+          '系统配置：创建帮会、派发账号',
+          '系统日志：查看操作审计与错误统计',
+          '内功评级：查看拆塔内功评分与收益参考',
+        ],
       },
     ],
   },
@@ -131,6 +137,10 @@ export const GUIDE_SECTIONS: GuideSection[] = [
         title: '数据分析里的指标公式在哪查看？',
         body: '在数据分析页点击「指标说明」，内含原始字段、16 项衍生指标、阵营对比与综合评分的完整口径。',
       },
+      {
+        title: '内功评级的分数和 Excel 表里看到的不一样？',
+        body: '表里调用「会心1 / 会伤1」的单元格在 WPS 保存时可能留有旧缓存（后续改动不会自动重算）；网页按表内当前公式重新计算，因此个别分数（如默认第一套 8117）会与旧缓存（7962）不同，以公式重算值为准。',
+      },
     ],
   },
   {
@@ -149,6 +159,7 @@ export const ROLE_MATRIX: RoleMatrixRow[] = [
   { area: '数据分析 / 分析调整', developer: '—', admin: '管理', member: '只读（赛程详情内）' },
   { area: '联赛日程', developer: '—', admin: '管理', member: '查看' },
   { area: '个人战绩', developer: '—', admin: '查询全部', member: '查询' },
+  { area: '内功评级', developer: '使用', admin: '使用', member: '使用' },
   { area: '游戏 ID 改名', developer: '—', admin: '审核（常驻库）', member: '提交申请' },
   { area: '系统配置', developer: '帮会与账号管理', admin: '账号与职业配置', member: '—' },
   { area: '系统日志', developer: '查看', admin: '—', member: '—' },
