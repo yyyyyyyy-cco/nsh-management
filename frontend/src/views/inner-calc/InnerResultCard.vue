@@ -1,0 +1,153 @@
+<!-- 内功评级结果卡：抗拆总分/评级 + 分项 + 空拆评分 -->
+<template>
+  <el-card shadow="never" class="result-card">
+    <div class="result-top">
+      <div>
+        <p class="result-title">{{ title }} · 抗拆评分</p>
+        <p class="result-total">{{ fmtScore(result.total) }}<span class="result-unit">分</span></p>
+      </div>
+      <el-tag
+        class="grade-tag"
+        size="large"
+        effect="dark"
+        style="--el-tag-bg-color: var(--gold-600); --el-tag-border-color: var(--gold-600); --el-tag-text-color: #fffdf8"
+        >{{ result.grade }}</el-tag
+      >
+    </div>
+
+    <div class="result-breakdown">
+      <div v-for="item in breakdown" :key="item.label" class="bd">
+        <span class="bd__label">{{ item.label }}</span>
+        <span class="bd__value">{{ fmtScore(item.value) }}</span>
+      </div>
+    </div>
+
+    <div class="result-empty">
+      <span class="result-empty__label">空拆评分</span>
+      <b class="result-empty__score">{{ fmtScore(result.emptyTotal) }}</b>
+      <el-tag size="small" type="info" effect="plain">{{ result.emptyGrade }}</el-tag>
+    </div>
+    <p class="result-meta">
+      内功总特效 {{ fmtPercent(result.effect) }} · 总增伤 ×{{ result.damageBoost.toFixed(3) }} · 100 分 ≈ 1% 输出收益
+    </p>
+  </el-card>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+
+import type { SetResult } from '@/utils/innerCalc'
+import { fmtPercent, fmtScore } from './format'
+
+const props = defineProps<{ title: string; result: SetResult }>()
+
+const breakdown = computed(() => [
+  { label: '内功', value: props.result.innerScore },
+  { label: '周天', value: props.result.heavenScore },
+  { label: '输出词条', value: props.result.attackScore },
+  { label: '坦度词条', value: props.result.defenseScore },
+  { label: '灵韵', value: props.result.lingyunScore },
+])
+</script>
+
+<style scoped>
+.result-card {
+  margin-bottom: 14px;
+  border: 1px solid var(--edge-soft);
+  background: linear-gradient(160deg, var(--gold-50) 0%, var(--ink-bg-paper) 55%);
+}
+
+.result-card :deep(.el-card__body) {
+  padding: 16px 18px 12px;
+}
+
+.result-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.result-title {
+  margin: 0;
+  font-size: 12.5px;
+  letter-spacing: 1px;
+  color: var(--ink-500);
+}
+
+.result-total {
+  margin: 2px 0 0;
+  font-family: var(--font-num);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--gold-700);
+}
+
+.result-unit {
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-400);
+}
+
+.grade-tag {
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.result-breakdown {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--edge-strong);
+  border-bottom: 1px dashed var(--edge-strong);
+}
+
+.bd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bd__label {
+  font-size: 11.5px;
+  color: var(--ink-400);
+}
+
+.bd__value {
+  font-family: var(--font-num);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.result-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--ink-600);
+}
+
+.result-empty__score {
+  font-family: var(--font-num);
+  font-size: 15px;
+  color: var(--ink-900);
+}
+
+.result-meta {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-400);
+}
+
+@media (max-width: 720px) {
+  .result-breakdown {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+</style>

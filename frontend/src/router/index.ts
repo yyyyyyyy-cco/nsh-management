@@ -77,6 +77,12 @@ const router = createRouter({
           meta: { title: '个人战绩' },
         },
         {
+          path: 'inner-calc',
+          name: 'inner-calc',
+          component: () => import('@/views/inner-calc/InnerCalcView.vue'),
+          meta: { title: '内功评级', allowDeveloper: true },
+        },
+        {
           path: 'game-id-change',
           name: 'game-id-change',
           component: () => import('@/views/member/GameIdChangeView.vue'),
@@ -119,8 +125,15 @@ router.beforeEach(async (to) => {
     if (auth.user?.role === 'member') return { name: 'member-home' }
     return { name: 'home' }
   }
-  // 开发者仅允许访问 首页、系统配置、系统日志、登录页
-  if (auth.isDeveloper && to.name !== 'home' && to.name !== 'config' && to.name !== 'logs' && !to.meta.public) {
+  // 开发者仅允许访问 首页、系统配置、系统日志、登录页、内功评级（allowDeveloper）
+  if (
+    auth.isDeveloper &&
+    to.name !== 'home' &&
+    to.name !== 'config' &&
+    to.name !== 'logs' &&
+    !to.meta.allowDeveloper &&
+    !to.meta.public
+  ) {
     return { name: 'config' }
   }
 })

@@ -59,7 +59,7 @@ nsh-management/
 │   │   ├── stores/            # Pinia（auth）
 │   │   ├── styles/            # 浅色雅金风主题（theme.css 令牌 / element-plus.css 组件 / index.css 入口）
 │   │   ├── types/             # TS 类型定义（attendance/auth/config/lineup/matchData/member/memberArchive/recording/schedule）
-│   │   ├── utils/             # 工具函数（constants/profession/scheduleSort/attendance/passwordForm，含同名 *.spec.ts 单测）
+│   │   ├── utils/             # 工具函数（constants/profession/scheduleSort/attendance/passwordForm/innerCalc；innerCalc 为内功评级 Excel 公式引擎与评级门面，含 formula/innerCalc/rating *.spec.ts 单测）
 │   │   └── views/             # 页面
 │   │       ├── HomeView.vue           # 首页仪表盘（壳）+ home/ 卡片组件（HomeWelcome/HomeTodayBanner/HomeStatCards/HomeRecentSchedules/HomeProfessionOverview/HomeAttendanceRanking/HomeQuickActions + home-shared.css）
 │   │       ├── LoginView.vue          # 登录页（含锁定倒计时）
@@ -68,6 +68,7 @@ nsh-management/
 │   │       ├── member-home/           # 帮众首页（MemberHomeView + GuildStatCards/RecentMatchesCard/DataHighlightCard/RecordingTodoStrip/MemberQuickActions + stats/highlight/types（stats 含 stats.spec.ts 单测）+ card-shared.css）
 │   │       ├── member/MyStatsView.vue # 个人战绩（帮众/管理员；支持合并新旧 ID 与冲突退路）
 │   │       ├── member/GameIdChangeView.vue # 修改游戏 ID（帮众：提交改名申请 + 查看记录）
+│   │       ├── inner-calc/             # 内功评级（InnerCalcView + InnerBuildCard/InnerAffixEditor/InnerResultCard/InnerReferencePanel/InnerSkillRefTable/InnerHeavenRefTable/InnerAffixRefTable/InnerGradeTable + useInnerCalc/format + refTables.css + InnerCalcView.spec.ts；数据包与对拍 fixture 见 utils/innerCalc/{data,__fixtures__}）
 │   │       ├── members/MemberListView.vue  # 常驻库
 │   │       ├── members/MemberDetailView.vue # 成员详情（管理员：信息卡 + 档案 Tabs：历史战绩/出勤档案/录屏记录/排表历史）
 │   │       └── schedules/             # 联赛日程
@@ -111,7 +112,7 @@ nsh-management/
 ├── .gitattributes              # 换行策略与二进制标记（text=auto eol=lf，脚本与批处理为 crlf）
 ├── .githooks/                  # 版本化 Git 钩子（commit-msg 提交消息校验，需 install_git_hooks.sh 启用）
 ├── .github/                    # GitHub 平台配置（workflows/ci.yml、commit-msg-baseline）
-├── scripts/                    # 仓库级脚本：门禁（check_file_length.py / check_requirements_pins.py / check_env_docs.py / check_plan_integrity.py / check_doc_numbers.py / check_verdict_sync.py / check_stale_paths.py）、报告型检查器（check_doc_refs.py / check_type_drift.py / check_nullability.py / check_request_required.py / _pairs.py / check_api_paths.py / check_schema_drift.py / check_schema_vs_db.py / check_tree_coverage.py）、提交消息校验（check_commit_msg.py）、运维与钩子模板（check-config-drift.sh.example / backup-db.sh.example / release-archive.sh.example / install_git_hooks.sh）
+├── scripts/                    # 仓库级脚本：门禁（check_file_length.py / check_requirements_pins.py / check_env_docs.py / check_plan_integrity.py / check_doc_numbers.py / check_verdict_sync.py / check_stale_paths.py）、报告型检查器（check_doc_refs.py / check_type_drift.py / check_nullability.py / check_request_required.py / _pairs.py / check_api_paths.py / check_schema_drift.py / check_schema_vs_db.py / check_tree_coverage.py）、内功评级数据包抽取（extract_inner_skill_calc.py）、提交消息校验（check_commit_msg.py）、运维与钩子模板（check-config-drift.sh.example / backup-db.sh.example / release-archive.sh.example / install_git_hooks.sh）
 ├── AGENTS.md                   # AI 开发指南：规范/文档维护/进度追踪（自动读取）
 ├── start.bat                   # 一键启动脚本（前后端+首次建库）
 ├── deploy.sh.example           # Linux 部署脚本模板（复制为 deploy.sh 填写域名；deploy.sh 已被 .gitignore 忽略）
@@ -149,6 +150,7 @@ nsh-management/
 | 个人战绩页面 | src/views/member + src/components/my-stats | 玩家搜索/单局明细/概览（按游戏 ID 聚合，支持合并经审核确认的新旧 ID；冲突时仅查此 ID）；管理员菜单入口开放，同组件复用于成员详情页；命中成员可跳转成员详情（仅管理员） | ✅ 已完成 |
 | 游戏 ID 改名页面 | src/views/member/GameIdChangeView + src/components/members（GameIdRequestForm/GameIdRequestHistory/GameIdReviewPanel/GameIdReviewDialog） | 帮众提交改名申请与查看记录；管理员在常驻库「改名审核」Tab 通过/驳回 | ✅ 已完成 |
 | 系统日志页面 | src/views/logs | 审计日志筛选/分页/清理（开发者） | ✅ 已完成 |
+| 内功评级页面 | src/views/inner-calc + src/utils/innerCalc + scripts/extract_inner_skill_calc.py | 拆塔内功计算器网页版（首版内功评级核心）：两套搭配评分/评级/空拆、内功收益查询、周天收益参考、词条满值收益、评级区间；Excel 公式图引擎（数据包 v4.2.2.1，登录后全角色可用；不含武蕴灵窍、装备换装对比与 pvp 简略计算，不保存搭配） | ✅ 已完成 |
 | 使用指南 | src/components/guide | 顶栏「?」入口 + 弹窗（快速上手/功能说明/常见问题/角色差异；内容按登录角色过滤；≤768px 全屏） | ✅ 已完成 |
 | 样式系统 | src/styles/ | 浅色雅金风主题（theme.css + element-plus.css + index.css） | ✅ 已完成 |
 
@@ -638,3 +640,4 @@ nsh-management/
 1. **代码变更后**：必须更新本文档的"代码模块说明"部分
 2. **新增模块**：在对应表格中添加模块信息
 3. **完成阶段**：更新"开发进度"状态
+| 2026-12-15 | 新增「内功评级」页面（用户需求：把拆塔内功计算器 Excel 做成网页工具，表随时可能更新、由用户提供新版 Excel 后维护数据包）：①前端公式引擎 `frontend/src/utils/innerCalc/`（迷你 Excel 公式求值器：词法/解析/内置函数/求值 + 公式图工作簿 + 评级门面）；②数据包 `data/v4.2.2.1.json` + 对拍 fixture（抽取脚本 `scripts/extract_inner_skill_calc.py`，引用闭包 1263 个非空单元格；发现 WPS 对 LAMBDA 定义名 `会心1/会伤1` 依赖不重算导致 63 个旧缓存单元格，fixture 标 `stale` 跳过，引擎按当前公式文本重算）；③页面 `views/inner-calc/`（两套搭配输入/结果卡、内功收益查询、周天收益参考、词条满值收益、评级区间、恢复表内默认）；④路由 `/inner-calc` 登录后全角色可用（开发者白名单 `allowDeveloper`）+ 侧边栏入口；⑤测试：对拍全部非 stale 缓存单元格 + 评级门面 10 例 + 公式边界 6 例 + 页面组件 3 例；验证：vitest 111 passed / 13 文件、eslint、vue-tsc + vite build、prettier、check_file_length 通过 | 内功评级、前端、数据脚本 |

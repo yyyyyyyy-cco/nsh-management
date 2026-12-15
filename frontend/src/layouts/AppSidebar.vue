@@ -13,6 +13,11 @@
         <el-icon><HomeFilled /></el-icon>
         <span>首页</span>
       </el-menu-item>
+      <!-- 内功评级：登录后所有角色可用 -->
+      <el-menu-item index="/inner-calc" :title="collapsed ? '内功评级' : undefined" @mouseenter="prefetchRoute('/inner-calc')">
+        <el-icon><DataAnalysis /></el-icon>
+        <span>内功评级</span>
+      </el-menu-item>
       <el-menu-item v-if="auth.user?.role === 'member'" index="/league-overview" :title="collapsed ? '录屏上传' : undefined" @mouseenter="prefetchRoute('/league-overview')">
         <el-icon><VideoCamera /></el-icon>
         <span>录屏上传</span>
@@ -58,7 +63,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { Calendar, Document, EditPen, HomeFilled, Setting, TrendCharts, UserFilled, VideoCamera } from '@element-plus/icons-vue'
+import { Calendar, DataAnalysis, Document, EditPen, HomeFilled, Setting, TrendCharts, UserFilled, VideoCamera } from '@element-plus/icons-vue'
 
 import { useAuthStore } from '@/stores/auth'
 import { prefetchRoute } from '@/router'
