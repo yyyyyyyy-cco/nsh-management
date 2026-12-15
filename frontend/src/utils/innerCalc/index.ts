@@ -1,6 +1,6 @@
 /** 内功评级计算器对外入口：数据包 + 公式引擎 + 评级门面。 */
 import { InnerCalcBook } from './book'
-import pack from './data/v4.2.2.1.json'
+import pack from './packs/v4.2.2.1.json'
 import { readDefaultInputs, type RatingInputs } from './rating'
 import { evaluateRating, type RatingResult } from './result'
 import type { InnerCalcPack } from './types'

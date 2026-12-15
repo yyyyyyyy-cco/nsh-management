@@ -431,7 +431,7 @@
 | 数据版本 | 页面显示数据版本与更新日期（当前 v4.2.2.1，2026-12-08 更新） |
 
 #### 数据更新
-- 数据包：`frontend/src/utils/innerCalc/data/v<版本>.json`（公式图：引用闭包内非空单元格 + 用到的 LAMBDA 定义）
+- 数据包：`frontend/src/utils/innerCalc/packs/v<版本>.json`（公式图：引用闭包内非空单元格 + 用到的 LAMBDA 定义）
 - 抽取脚本：`scripts/extract_inner_skill_calc.py`（从新版 Excel 生成数据包与对拍 fixture；表更新后重跑并跑前端测试）
 - 已知问题：WPS 缓存不会因 LAMBDA 定义名（如 `会心1/会伤1`）依赖变化而重算（缓存为旧值）；抽取脚本按引用传播在 fixture 中标记 `stale` 跳过对拍，网页按公式文本重算（因此默认配置下会心/会伤相关收益与旧缓存略有差异，如第一套评分 8117 对应旧缓存 7962）
 - 暂不含：装备换装对比、pvp 简略计算页、搭配保存、网页上传解析 Excel
