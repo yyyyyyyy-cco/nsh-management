@@ -1,0 +1,73 @@
+/* 内功评级页「收益参考」各表共用样式（scoped src 引入，各自隔离） */
+.ref-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ref-hint {
+  font-size: 12px;
+  color: var(--ink-400);
+}
+
+.ref-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  color: var(--ink-700);
+}
+
+.ref-table th {
+  padding: 6px 8px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-500);
+  background: var(--ink-bg-cream);
+  border-bottom: 1px solid var(--edge-strong);
+  white-space: nowrap;
+}
+
+.ref-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--edge-faint);
+}
+
+.ref-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ref-table .num {
+  text-align: right;
+  font-family: var(--font-num);
+  white-space: nowrap;
+}
+
+.ref-table .gain {
+  text-align: right;
+  font-family: var(--font-num);
+  color: var(--gold-700);
+  white-space: nowrap;
+}
+
+.ref-table .group-cell {
+  vertical-align: top;
+  font-size: 12px;
+  color: var(--ink-500);
+  background: var(--ink-bg-cream);
+  white-space: nowrap;
+}
+
+.ref-table .name-cell {
+  font-weight: 500;
+  color: var(--ink-900);
+}
+
+.ref-note {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-400);
+}
