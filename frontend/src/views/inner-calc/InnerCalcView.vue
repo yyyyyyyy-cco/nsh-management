@@ -1,4 +1,4 @@
-<!-- 内功评级：按拆塔内功计算器（Excel 公式图）实时重算两套搭配的评分与收益参考，支持常规版/潮光特供版 -->
+<!-- 内功评级：拆塔内功计算器网页版（内功评级 / 装备换装 / PVP 简略 + 高级设置抽屉） -->
 <template>
   <div class="inner-calc">
     <header class="calc-head">
@@ -43,47 +43,76 @@
             class="ctl__num ctl__num--sm"
           />
         </label>
+        <el-button @click="advancedOpen = true">高级设置</el-button>
         <el-button @click="reset">恢复表内默认</el-button>
       </div>
     </header>
 
-    <div class="build-grid">
-      <section v-for="(_set, i) in inputs.sets" :key="i" class="build-col">
-        <InnerResultCard
-          :title="cards[i].title"
-          :result="result.sets[i]"
-          :primary="cards[i].primary"
-          :show-empty="cards[i].showEmpty"
-        />
-        <InnerBuildCard
-          v-model="inputs.sets[i]"
-          :title="`${cards[i].title}搭配`"
-          :options="result.lists"
-          :set-result="result.sets[i]"
-        />
-        <InnerWuyunPanel
-          v-model:toggles="inputs.wuyunToggles"
-          v-model:numbers="inputs.wuyunNumbers"
-          :title="cards[i].wuyunTitle"
-          :wuyun="result.wuyun[i]"
-        />
-      </section>
-    </div>
+    <el-tabs v-model="activeTab" class="calc-tabs">
+      <el-tab-pane label="内功评级" name="rating">
+        <div class="build-grid">
+          <section v-for="(_set, i) in inputs.sets" :key="i" class="build-col">
+            <InnerResultCard
+              :title="cards[i].title"
+              :result="result.sets[i]"
+              :primary="cards[i].primary"
+              :show-empty="cards[i].showEmpty"
+            />
+            <InnerBuildCard
+              v-model="inputs.sets[i]"
+              :title="`${cards[i].title}搭配`"
+              :options="result.lists"
+              :set-result="result.sets[i]"
+            />
+            <InnerWuyunPanel
+              v-model:toggles="inputs.wuyunToggles"
+              v-model:numbers="inputs.wuyunNumbers"
+              :title="cards[i].wuyunTitle"
+              :wuyun="result.wuyun[i]"
+            />
+          </section>
+        </div>
 
-    <InnerReferencePanel :result="result" />
+        <InnerReferencePanel :result="result" />
+      </el-tab-pane>
+
+      <el-tab-pane label="装备换装" name="equipment" lazy>
+        <InnerEquipmentPanel v-model:equipment="inputs.equipment" :result="result" />
+      </el-tab-pane>
+
+      <el-tab-pane label="PVP 简略" name="pvp" lazy>
+        <InnerPvpPanel v-model:pvp="inputs.pvp" :result="result.pvp" />
+      </el-tab-pane>
+    </el-tabs>
+
+    <InnerAdvancedDrawer
+      v-model:open="advancedOpen"
+      v-model:advanced="inputs.advanced"
+      v-model:trial="inputs.trial"
+      :options="result.lists"
+      @apply-trial="applyTrial"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 
+import { trialEquivalents } from '@/utils/innerCalc'
+import InnerAdvancedDrawer from './InnerAdvancedDrawer.vue'
 import InnerBuildCard from './InnerBuildCard.vue'
+import InnerEquipmentPanel from './InnerEquipmentPanel.vue'
+import InnerPvpPanel from './InnerPvpPanel.vue'
 import InnerReferencePanel from './InnerReferencePanel.vue'
 import InnerResultCard from './InnerResultCard.vue'
 import InnerWuyunPanel from './InnerWuyunPanel.vue'
 import { useInnerCalc } from './useInnerCalc'
 
 const { variants, variant, meta, inputs, result, reset } = useInnerCalc()
+
+const activeTab = ref<'rating' | 'equipment' | 'pvp'>('rating')
+const advancedOpen = ref(false)
 
 const cards = computed(() =>
   variant.value === 'chaoguang'
@@ -96,6 +125,15 @@ const cards = computed(() =>
         { title: '第二套', primary: 'anti' as const, showEmpty: true, wuyunTitle: '第二套武蕴灵窍' },
       ],
 )
+
+function applyTrial(setIndex: 0 | 1) {
+  const set = inputs.sets[setIndex]
+  for (const eq of trialEquivalents(inputs.trial)) {
+    const list = eq.target === 'attack' ? set.attack : set.defense
+    list[eq.index] = eq.value
+  }
+  ElMessage.success(`已把试用内功等价词条填入${setIndex === 0 ? '第一套' : '第二套'}词条区`)
+}
 </script>
 
 <style scoped>
@@ -110,7 +148,7 @@ const cards = computed(() =>
   align-items: flex-end;
   justify-content: space-between;
   gap: 12px 20px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .calc-head__title h1 {
@@ -152,6 +190,15 @@ const cards = computed(() =>
 
 .ctl__num--sm {
   width: 88px;
+}
+
+.calc-tabs :deep(.el-tabs__header) {
+  margin-bottom: 14px;
+}
+
+.calc-tabs :deep(.el-tabs__item) {
+  font-family: var(--font-serif);
+  letter-spacing: 1px;
 }
 
 .build-grid {

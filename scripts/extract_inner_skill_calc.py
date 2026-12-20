@@ -7,7 +7,7 @@
       --version 4.2.2.2 --updated-at 2026-12-16 --variant regular
 variant: regular=常规版 / chaoguang=潮光特供版；「计算器主体(抗拆）」「计算器副本（空拆）」
 表名按前缀归一化为 计算器主体/计算器副本；输出 packs/v<ver>-<variant>.json 与对拍缓存。
-抽取范围 = 评级计算器输出格出发的引用闭包；生成后可 `cd frontend && npx prettier --write src/utils/innerCalc`。
+抽取范围 = 评级/换装/pvp 输出格出发的引用闭包；生成后可 `npx prettier --write src/utils/innerCalc`。
 """
 from __future__ import annotations
 
@@ -24,20 +24,18 @@ FIXED_SHEETS = ("内功评级计算器", "pvp简略计算", "固定数据库")
 SHEETS = ["内功评级计算器", "计算器主体", "计算器副本", "pvp简略计算", "固定数据库"]
 SHEET_ORDER = {s: i for i, s in enumerate(SHEETS)}
 _REF_RE = re.compile(
-    r"(?:([\u4e00-\u9fffA-Za-z_][\w\u4e00-\u9fff.]*)!)?"
-    r"(\$?[A-Z]{1,3}\$?\d+)(?::(\$?[A-Z]{1,3}\$?\d+))?"
+    r"(?:([\u4e00-\u9fffA-Za-z_][\w\u4e00-\u9fff.]*)!)?(\$?[A-Z]{1,3}\$?\d+)(?::(\$?[A-Z]{1,3}\$?\d+))?"
 )
 # WPS 未重算的旧缓存根格：登记后对拍 fixture 会向下游传播标记 stale。
 STALE_ROOTS: list[str] = []
+
 
 def resolve_sheets(wb) -> dict[str, str]:
     """规范表名 -> 实际表名；模型表允许带版本后缀（如 计算器主体(抗拆））。"""
     found: dict[str, str] = {}
     for name in wb.sheetnames:
-        if name in FIXED_SHEETS:
-            canon = name
-        else:
-            canon = next((c for c in ("计算器主体", "计算器副本") if name.startswith(c)), None)
+        canon = name if name in FIXED_SHEETS else next(
+            (c for c in ("计算器主体", "计算器副本") if name.startswith(c)), None)
         if canon:
             if canon in found:
                 raise SystemExit(f"工作表重复匹配: {canon}")
@@ -54,36 +52,38 @@ def norm_formula(text: str, actual_of: dict[str, str]) -> str:
     return text
 
 def build_targets() -> list[tuple[str, str]]:
-    """网页工具要读出的全部单元格：评分/分项、收益表、下拉列表、输入格。"""
-    R, M, C, DB = "内功评级计算器", "计算器主体", "计算器副本", "固定数据库"
+    """网页工具要读出的全部单元格：评分/分项、收益表、输入格、换装对比与 pvp 简略计算。"""
+    R, M, C, P, DB = "内功评级计算器", "计算器主体", "计算器副本", "pvp简略计算", "固定数据库"
     t: list[tuple[str, str]] = []
 
-    def add(sheet, coords):
-        t.extend((sheet, c) for c in coords)
+    def rc(cols, rows, sheet):
+        cs = cols if not isinstance(cols, str) else list(cols)
+        t.extend((sheet, f"{c}{r}") for r in rows for c in cs)
 
-    add(R, [f"{c}{r}" for r in ("7", "8", "11", "12") for c in "PQRSTLN"])
-    add(R, [f"D{r}" for r in (16, 17, 18, 19, 29, 30, 31, 32)])
-    add(R, [f"{s}{r}" for rows in (range(17, 26), range(30, 39)) for r in rows for s in "GH"])
-    add(R, ["J26", "L26", "J39", "L39"])
-    add(R, [f"{c}{r}" for r in (26, 40) for c in "PQTU"])
-    add(R, [f"{c}{r}" for r in (27, 41) for c in "PT"])
-    add(R, [f"{c}{r}" for r in range(17, 26) for c in "QU"])
-    add(R, [f"{c}{r}" for r in range(31, 40) for c in "QU"])
-    add(R, [f"{c}{r}" for r in range(4, 13) for c in "BCDFGH"] + ["E7", "I7"])
-    add(R, [f"{c}{r}" for r in range(4, 11) for c in ("U", "V", "W", "X", "Y")])
-    add(R, [f"{c}{r}" for r in range(4, 11) for c in ("BC", "BD", "BG", "BH")])
-    add(R, [f"C{r}" for r in range(16, 20)] + [f"C{r}" for r in range(29, 33)])
-    slots = [*range(17, 20), *range(21, 26), *range(30, 33), *range(34, 39)]
-    add(R, [f"E{r}" for r in slots] + [f"F{r}" for r in slots])
-    add(R, [f"{c}{r}" for rows in (range(17, 26), range(31, 40)) for r in rows for c in "OS"])
-    add(R, ["R3", "R4", "K4"])
-    add(R, [f"{c}{r}" for r in range(42, 71) for c in "BCDEFGHIJKLMNOP"])  # 武蕴灵窍两套区块
+    rc("PQRSTLN", ("7", "8", "11", "12"), R); rc("D", (16, 17, 18, 19, 29, 30, 31, 32), R)
+    rc("GH", (*range(17, 26), *range(30, 39)), R)
+    rc("PQTU", (26, 40), R); rc("PT", (27, 41), R)
+    rc("QU", (*range(17, 26), *range(31, 40)), R)
+    rc("BCDFGH", range(4, 13), R); rc("UVWXY", range(4, 11), R)
+    rc(("BC", "BD", "BG", "BH"), range(4, 11), R)
+    rc("C", range(16, 20), R); rc("C", range(29, 33), R)
+    slots = (*range(17, 20), *range(21, 26), *range(30, 33), *range(34, 39))
+    rc("EF", slots, R)
+    rc("OS", (*range(17, 26), *range(31, 40)), R)
+    t.extend((R, c) for c in ("J26", "L26", "J39", "L39", "E7", "I7", "R3", "R4", "K4"))
+    rc("BCDEFGHIJKLMNOP", range(42, 71), R)  # 武蕴灵窍两套区块
+    rc("VW", range(38, 45), R)  # 试用内功面板
     for model in (M, C):
-        add(model, [f"{c}{r}" for r in range(21, 41) for c in "GH"])
-        add(model, [f"{c}{r}" for r in range(21, 41) for c in "IJK"])
-        add(model, [f"{c}{r}" for r in range(42, 55) for c in "NOP"])
-    add(M, ["B3"])
-    add(DB, [f"A{r}" for r in range(2, 20)] + [f"G{r}" for r in range(2, 7)])
+        rc("GH", range(21, 41), model)
+        rc("IJK", range(21, 41), model)
+        rc("NOP", range(42, 55), model)
+        rc("ABCDEFGHI", range(83, 85), model)  # 换装攻击维度输出
+        rc("ABCDEFGH", range(88, 91), model)  # 换装坦度维度输出与推荐
+        rc(("Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "AA", "AB", "AC"), (123,), model)
+    t.append((M, "B3"))
+    rc("A", range(2, 20), DB); rc("G", range(2, 7), DB)
+    rc("D", range(12, 17), DB); rc("D", range(19, 23), DB)  # 群侠 / 绝技选项
+    rc("ABCDEFGHIJKLMNOPQRSTUVW", range(3, 37), P)  # pvp 简略计算整表
     return t
 
 def _scan_refs(text: str, cur_sheet: str, lambdas: dict[str, str]):

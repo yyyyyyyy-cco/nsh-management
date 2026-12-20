@@ -16,8 +16,10 @@ import {
   SHEET_RATING,
   type HeavenKey,
 } from './layout'
+import { readEquipmentOptions, readEquipmentResult, type EquipmentResult } from './equipment'
 import { readInnerRef, type InnerSkillRow } from './innerRef'
-import { buildOverrides, readLists, type RatingInputs } from './rating'
+import { readPvpResult, type PvpResult } from './pvp'
+import { buildOverrides, readLists, type RatingInputs, type RatingLists } from './rating'
 import type { Scalar } from './values'
 import { readWuyun, type WuyunResult } from './wuyun'
 
@@ -85,8 +87,11 @@ export interface RatingResult {
   avgGain: number
   avgDefenseGain: number
   grades: { offense: GradeBandRow[]; empty: GradeBandRow[] }
-  lists: { classes: string[]; rare: string[]; normal: string[] }
+  lists: RatingLists
   wuyun: [WuyunResult, WuyunResult]
+  equipment: [EquipmentResult, EquipmentResult]
+  equipmentOptions: Record<string, string[]>
+  pvp: PvpResult
   version: string
   updatedAt: string
   variantLabel: string
@@ -182,6 +187,9 @@ export function evaluateRating(book: InnerCalcBook, inputs: RatingInputs): Ratin
     grades: { offense: buildBands(GRADE_CELLS.offense), empty: buildBands(GRADE_CELLS.empty) },
     lists: readLists(session),
     wuyun,
+    equipment: [readEquipmentResult(session, 0), readEquipmentResult(session, 1)],
+    equipmentOptions: readEquipmentOptions(session),
+    pvp: readPvpResult(session),
     version: book.pack.meta.version,
     updatedAt: book.pack.meta.updatedAt,
     variantLabel: book.pack.meta.variantLabel ?? '',

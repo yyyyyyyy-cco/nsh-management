@@ -39,6 +39,15 @@ async function switchVariant(value: string) {
   await flushPromises()
 }
 
+async function clickTab(label: string) {
+  const tab = Array.from(document.body.querySelectorAll('.el-tabs__item')).find(
+    (el) => (el.textContent || '').trim() === label,
+  )
+  if (!tab) throw new Error(`未找到标签页 ${label}`)
+  ;(tab as HTMLElement).click()
+  await flushPromises()
+}
+
 afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
@@ -130,5 +139,80 @@ describe('InnerCalcView', () => {
     // 每点 +0.1% → 100 点得 1,000 分；百战魂受 1+G68+G69 稀释（默认 686 → 683）
     expect(text).toContain('1,000')
     expect(text).toContain('683')
+  })
+
+  it('切换到装备换装页显示选装与换装结论', async () => {
+    mountView()
+    await flushPromises()
+    await clickTab('装备换装')
+    const text = document.body.textContent || ''
+    expect(text).toContain('装备换装对比')
+    expect(text).toContain('换装结论')
+    expect(text).toContain('综合换装收益')
+    expect(text).toContain('武器')
+    expect(text).toContain('项链')
+    expect(text).toContain('不推荐')
+  })
+
+  it('切换到 PVP 简略页显示受击方 / 攻击方 / 收益参考', async () => {
+    mountView()
+    await flushPromises()
+    await clickTab('PVP 简略')
+    const text = document.body.textContent || ''
+    expect(text).toContain('受击方（目标）')
+    expect(text).toContain('攻击方')
+    expect(text).toContain('修正与穿透')
+    expect(text).toContain('收益参考')
+    expect(text).toContain('144,146')
+    expect(text).toContain('6,045')
+  })
+
+  it('高级设置抽屉：试用内功等价词条可一键填入第一套词条区', async () => {
+    mountView()
+    await flushPromises()
+    const advBtn = Array.from(document.body.querySelectorAll('button')).find((b) =>
+      (b.textContent || '').includes('高级设置'),
+    )
+    if (!advBtn) throw new Error('未找到「高级设置」按钮')
+    advBtn.click()
+    await flushPromises()
+    const drawerText = document.body.textContent || ''
+    expect(drawerText).toContain('共用参数')
+    expect(drawerText).toContain('第一套模型')
+    expect(drawerText).toContain('试用内功')
+
+    await clickTab('试用内功')
+    const trialInputs = Array.from(document.body.querySelectorAll<HTMLInputElement>('.trial-field__input input'))
+    expect(trialInputs).toHaveLength(4)
+    // 大攻 48 → 100，等价「最大+最小攻」= 600
+    await typeInto(trialInputs[1], '100')
+    const applyBtn = Array.from(document.body.querySelectorAll('button')).find((b) =>
+      (b.textContent || '').includes('填入第一套词条'),
+    )
+    if (!applyBtn) throw new Error('未找到「填入第一套词条」按钮')
+    applyBtn.click()
+    await flushPromises()
+    const affixInputs = Array.from(document.body.querySelectorAll<HTMLInputElement>('.affix-row__input input'))
+    expect(affixInputs[2].value).toBe('600')
+    expect(affixInputs[3].value).toBe('264')
+  })
+
+  it('高级设置抽屉：修改共用面板攻击后两套评分实时重算', async () => {
+    mountView()
+    await flushPromises()
+    const advBtn = Array.from(document.body.querySelectorAll('button')).find((b) =>
+      (b.textContent || '').includes('高级设置'),
+    )
+    if (!advBtn) throw new Error('未找到「高级设置」按钮')
+    advBtn.click()
+    await flushPromises()
+    const cfgInputs = Array.from(document.body.querySelectorAll<HTMLInputElement>('.cfg-field__input input'))
+    expect(cfgInputs.length).toBeGreaterThan(0)
+    // 共用面板攻击 4100 → 5000
+    await typeInto(cfgInputs[0], '5000')
+    const text = document.body.textContent || ''
+    expect(text).toContain('6,650')
+    expect(text).toContain('6,752')
+    expect(text).not.toContain('6,701')
   })
 })

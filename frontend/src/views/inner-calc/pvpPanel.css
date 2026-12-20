@@ -1,0 +1,262 @@
+.pvp {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pvp-grid {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+}
+
+.pvp-grid--top {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+
+.pvp-grid--mid {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+}
+
+.pvp-card {
+  border: 1px solid var(--edge-soft);
+}
+
+.pvp-card :deep(.el-card__header) {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--edge-soft);
+  background: var(--ink-bg-cream);
+}
+
+.pvp-card :deep(.el-card__body) {
+  padding: 12px 16px 14px;
+}
+
+.pvp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.pvp-title {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--gold-700);
+}
+
+.pvp-sub {
+  font-size: 11.5px;
+  color: var(--ink-400);
+}
+
+.pvp-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+
+.pvp-fields--wrap {
+  margin-bottom: 10px;
+}
+
+.pvp-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-600);
+}
+
+.pvp-field--switch {
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.pvp-input {
+  width: 92px;
+}
+
+.pvp-input--sm {
+  width: 64px;
+}
+
+.pvp-input :deep(.el-input__inner) {
+  text-align: right;
+}
+
+.pvp-pct {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pvp-pct em {
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--ink-400);
+}
+
+.pvp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--edge-soft);
+  font-size: 12px;
+  color: var(--ink-500);
+}
+
+.pvp-chips b {
+  margin-left: 2px;
+  font-family: var(--font-num);
+  font-size: 13px;
+  color: var(--ink-900);
+}
+
+.pvp-stats {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--edge-soft);
+}
+
+.pvp-stats--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pvp-stats--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pvp-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  color: var(--ink-400);
+}
+
+.pvp-stat b {
+  font-family: var(--font-num);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.pvp-gains {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+
+.pvp-gain-row {
+  display: grid;
+  grid-template-columns: 62px 82px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink-600);
+}
+
+.pvp-gain-row .pvp-input {
+  width: 70px;
+}
+
+.pvp-gain-row__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pvp-gain-row__val {
+  text-align: right;
+  font-family: var(--font-num);
+  font-weight: 600;
+  color: var(--gold-700);
+}
+
+.pvp-coefs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--edge-soft);
+}
+
+.pvp-formulas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px 12px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--edge-soft);
+}
+
+.pvp-formula {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  color: var(--ink-400);
+}
+
+.pvp-formula b {
+  font-family: var(--font-num);
+  font-size: 13px;
+  color: var(--ink-900);
+}
+
+.pvp-mean {
+  border: 1px solid var(--edge-soft);
+  border-radius: var(--radius-md);
+  background: var(--ink-bg-paper);
+}
+
+.pvp-mean :deep(.el-collapse-item__header) {
+  padding: 0 14px;
+  font-size: 12.5px;
+  color: var(--ink-600);
+}
+
+.pvp-mean__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 4px 14px 12px;
+}
+
+.pvp-mean__title {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-500);
+}
+
+.pvp-mean__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 12px;
+}
+
+@media (max-width: 1000px) {
+  .pvp-grid--top,
+  .pvp-grid--mid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .pvp-fields,
+  .pvp-gains,
+  .pvp-mean__grid {
+    grid-template-columns: 1fr;
+  }
+}

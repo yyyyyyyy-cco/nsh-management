@@ -163,4 +163,6 @@ export const LIST_CELLS = {
   classes: { sheet: SHEET_DB, col: 'A', from: 2, to: 19 },
   rare: { sheet: SHEET_DB, col: 'G', from: 2, to: 6 },
   normal: { sheet: SHEET_BODY, col: 'H', from: 26, to: 40 },
+  coop: { sheet: SHEET_DB, col: 'D', from: 12, to: 16 },
+  ultimate: { sheet: SHEET_DB, col: 'D', from: 19, to: 22 },
 } as const

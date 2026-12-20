@@ -1,6 +1,10 @@
 /** 内功评级计算器：输入状态、Excel 单元格覆写映射、默认值与下拉列表读取。 */
+import { advancedOverrides, readAdvancedInputs, type AdvancedInputs } from './advanced'
 import type { InnerCalcSession } from './book'
+import { equipmentOverrides, readEquipmentInputs, type EquipmentInputs } from './equipment'
 import { HEAVEN_DEFS, INPUT_CELLS, LIST_CELLS, SET_CELLS, SHEET_RATING, type HeavenKey } from './layout'
+import { pvpOverrides, readPvpInputs, type PvpInputs } from './pvp'
+import { readTrialInputs, type TrialInputs } from './trial'
 import type { Scalar } from './values'
 import { WUYUN_INPUT_CELLS, WUYUN_TOGGLE_CELLS } from './wuyunLayout'
 
@@ -26,6 +30,14 @@ export interface RatingInputs {
   wuyunToggles: Record<string, string>
   /** 武蕴灵窍数值（键为单元格地址如 D44 / C68） */
   wuyunNumbers: Record<string, number>
+  /** 高级设置：面板/占比/技能/增益（两套模型表） */
+  advanced: AdvancedInputs
+  /** 装备换装对比（两套基准各 12 部位的原套路/新套路） */
+  equipment: EquipmentInputs
+  /** PVP 简略计算（受击方/攻击方/修正/收益参考/均值词条） */
+  pvp: PvpInputs
+  /** 试用内功面板（仅页面换算与填入词条用） */
+  trial: TrialInputs
 }
 
 const ratingKey = (a1: string): string => `${SHEET_RATING}!${a1}`
@@ -38,8 +50,8 @@ function asNum(v: Scalar): number {
   return typeof v === 'number' && Number.isFinite(v) ? v : 0
 }
 
-/** 从 Excel 当前状态读取初始输入（表里已填好的周天/内功/词条数值）。 */
-export function readDefaultInputs(session: InnerCalcSession): RatingInputs {
+/** 从 Excel 当前状态读取初始输入（表里已填好的周天/内功/词条数值与各模块默认）。 */
+export function readDefaultInputs(session: InnerCalcSession, variant?: string): RatingInputs {
   const sets = SET_CELLS.map((cells) => {
     const heaven = {} as Record<HeavenKey, string>
     for (const def of HEAVEN_DEFS) heaven[def.key] = asText(session.get(ratingKey(cells.heaven[def.key].select)))
@@ -67,6 +79,10 @@ export function readDefaultInputs(session: InnerCalcSession): RatingInputs {
     sets,
     wuyunToggles,
     wuyunNumbers,
+    advanced: readAdvancedInputs(session),
+    equipment: readEquipmentInputs(session),
+    pvp: readPvpInputs(session),
+    trial: readTrialInputs(session, variant),
   }
 }
 
@@ -98,11 +114,24 @@ export function buildOverrides(inputs: RatingInputs): Record<string, Scalar> {
   })
   for (const [cell, value] of Object.entries(inputs.wuyunToggles)) overrides[ratingKey(cell)] = value
   for (const [cell, value] of Object.entries(inputs.wuyunNumbers)) overrides[ratingKey(cell)] = value
-  return overrides
+  return {
+    ...overrides,
+    ...advancedOverrides(inputs.advanced),
+    ...equipmentOverrides(inputs.equipment),
+    ...pvpOverrides(inputs.pvp),
+  }
 }
 
-/** 读取下拉列表（职业 / 稀有内功 / 普通内功），过滤空单元格。 */
-export function readLists(session: InnerCalcSession): { classes: string[]; rare: string[]; normal: string[] } {
+export interface RatingLists {
+  classes: string[]
+  rare: string[]
+  normal: string[]
+  coop: string[]
+  ultimate: string[]
+}
+
+/** 读取下拉列表（职业 / 稀有内功 / 普通内功 / 群侠 / 绝技），过滤空单元格。 */
+export function readLists(session: InnerCalcSession): RatingLists {
   const read = (cfg: { sheet: string; col: string; from: number; to: number }): string[] => {
     const out: string[] = []
     for (let row = cfg.from; row <= cfg.to; row += 1) {
@@ -111,5 +140,11 @@ export function readLists(session: InnerCalcSession): { classes: string[]; rare:
     }
     return out
   }
-  return { classes: read(LIST_CELLS.classes), rare: read(LIST_CELLS.rare), normal: read(LIST_CELLS.normal) }
+  return {
+    classes: read(LIST_CELLS.classes),
+    rare: read(LIST_CELLS.rare),
+    normal: read(LIST_CELLS.normal),
+    coop: read(LIST_CELLS.coop),
+    ultimate: read(LIST_CELLS.ultimate),
+  }
 }
