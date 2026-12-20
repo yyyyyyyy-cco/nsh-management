@@ -1,17 +1,17 @@
-<!-- 内功评级结果卡：抗拆总分/评级 + 分项 + 空拆评分 -->
+<!-- 内功评级结果卡：主评分（抗拆/空拆）+ 分项 + 另一视角评分（常规版）+ 灵窍评分 -->
 <template>
   <el-card shadow="never" class="result-card">
     <div class="result-top">
       <div>
-        <p class="result-title">{{ title }} · 抗拆评分</p>
-        <p class="result-total">{{ fmtScore(result.total) }}<span class="result-unit">分</span></p>
+        <p class="result-title">{{ title }} · {{ primary === 'anti' ? '抗拆' : '空拆' }}评分</p>
+        <p class="result-total">{{ fmtScore(primaryView.total) }}<span class="result-unit">分</span></p>
       </div>
       <el-tag
         class="grade-tag"
         size="large"
         effect="dark"
         style="--el-tag-bg-color: var(--gold-600); --el-tag-border-color: var(--gold-600); --el-tag-text-color: #fffdf8"
-        >{{ result.grade }}</el-tag
+        >{{ primaryView.grade || '—' }}</el-tag
       >
     </div>
 
@@ -22,7 +22,7 @@
       </div>
     </div>
 
-    <div class="result-empty">
+    <div v-if="showEmpty" class="result-empty">
       <span class="result-empty__label">空拆评分</span>
       <b class="result-empty__score">{{ fmtScore(result.emptyTotal) }}</b>
       <el-tag size="small" type="info" effect="plain">{{ result.emptyGrade }}</el-tag>
@@ -30,7 +30,6 @@
     <div class="result-empty result-wuyun">
       <span class="result-empty__label">灵窍评分（武蕴）</span>
       <b class="result-empty__score">{{ fmtScore(result.wuyunScore) }}</b>
-      <span class="result-wuyun__sub">空拆 {{ fmtScore(result.wuyunEmptyScore) }}</span>
     </div>
     <p class="result-meta">
       内功总特效 {{ fmtPercent(result.effect) }} · 总增伤 ×{{ result.damageBoost.toFixed(3) }} · 100 分 ≈ 1% 输出收益
@@ -41,17 +40,36 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import type { SetResult } from '@/utils/innerCalc'
+import type { EmptyBreakdown, SetResult } from '@/utils/innerCalc'
 import { fmtPercent, fmtScore } from './format'
 
-const props = defineProps<{ title: string; result: SetResult }>()
+const props = defineProps<{
+  title: string
+  result: SetResult
+  primary: 'anti' | 'empty'
+  showEmpty: boolean
+}>()
+
+const primaryView = computed(() => {
+  if (props.primary === 'empty') {
+    return { total: props.result.emptyTotal, grade: props.result.emptyGrade, parts: props.result.emptyBreakdown }
+  }
+  const parts: EmptyBreakdown = {
+    inner: props.result.innerScore,
+    heaven: props.result.heavenScore,
+    attack: props.result.attackScore,
+    defense: props.result.defenseScore,
+    lingyun: props.result.lingyunScore,
+  }
+  return { total: props.result.total, grade: props.result.grade, parts }
+})
 
 const breakdown = computed(() => [
-  { label: '内功', value: props.result.innerScore },
-  { label: '周天', value: props.result.heavenScore },
-  { label: '输出词条', value: props.result.attackScore },
-  { label: '坦度词条', value: props.result.defenseScore },
-  { label: '灵韵', value: props.result.lingyunScore },
+  { label: '内功', value: primaryView.value.parts.inner },
+  { label: '周天', value: primaryView.value.parts.heaven },
+  { label: '输出词条', value: primaryView.value.parts.attack },
+  { label: '坦度词条', value: primaryView.value.parts.defense },
+  { label: '灵韵', value: primaryView.value.parts.lingyun },
 ])
 </script>
 
@@ -146,11 +164,6 @@ const breakdown = computed(() => [
 
 .result-wuyun {
   margin-top: 6px;
-}
-
-.result-wuyun__sub {
-  font-size: 12px;
-  color: var(--ink-500);
 }
 
 .result-meta {

@@ -1,12 +1,11 @@
-/** 武蕴灵窍计算参考：页面展示用结果结构与读取逻辑。 */
+/** 武蕴灵窍计算参考：页面展示用结果结构与读取逻辑（两套各自一块，第 44-69 行）。 */
 import type { Scalar } from './values'
-import { WUYUN_BOOST_ITEMS, WUYUN_DAMAGE_ITEMS, type WuyunItemDef } from './wuyunLayout'
+import { WUYUN_SCORE_RANGE, wuyunItems, type WuyunRowDef, type WuyunItemDef } from './wuyunLayout'
 
 export interface WuyunRowResult {
   label: string
   expected: number
   score: number
-  emptyScore: number | null
 }
 
 export interface WuyunInputResult {
@@ -26,7 +25,6 @@ export interface WuyunItemResult {
 
 export interface WuyunResult {
   score: number
-  emptyScore: number
   damage: WuyunItemResult[]
   boost: WuyunItemResult[]
 }
@@ -41,37 +39,48 @@ function text(v: Scalar): string {
   return typeof v === 'string' ? v : ''
 }
 
-function buildItems(read: RatingCellReader, ratingSheet: string, defs: WuyunItemDef[]): WuyunItemResult[] {
-  const cell = (ref: string): Scalar => read(ratingSheet, ref)
-  return defs.map((def) => ({
+function rowLabel(def: WuyunRowDef, read: (a1: string) => Scalar): string {
+  if (def.label) return def.label
+  if (!def.note) return ''
+  const note = read(def.note)
+  if (typeof note === 'string') return note
+  // 数值备注（流光刃 / 思无绝的覆盖率）显示为「覆盖率 65%」
+  return typeof note === 'number' ? `覆盖率 ${Math.round(note * 100)}%` : ''
+}
+
+function buildItem(read: (a1: string) => Scalar, def: WuyunItemDef): WuyunItemResult {
+  return {
     key: def.key,
-    title: text(cell(def.nameCell)).replace(/\s+/g, ''),
-    toggle: def.toggleCell ? { cell: def.toggleCell, value: text(cell(def.toggleCell)) } : null,
+    title: text(read(def.titleCell)).replace(/\s+/g, ''),
+    toggle: def.toggleCell ? { cell: def.toggleCell, value: text(read(def.toggleCell)) } : null,
     inputs: def.inputs.map((inp) => ({
       cell: inp.cell,
       label: inp.label,
       kind: inp.kind,
-      value: num(cell(inp.cell)),
+      value: num(read(inp.cell)),
     })),
     rows: def.rows.map((row) => ({
-      label: row.label ?? (row.note ? text(cell(row.note)) : ''),
-      expected: num(cell(row.expected)),
-      score: num(cell(row.score)),
-      emptyScore: row.emptyScore ? num(cell(row.emptyScore)) : null,
+      label: rowLabel(row, read),
+      expected: num(read(row.expected)),
+      score: num(read(row.score)),
     })),
-  }))
+  }
 }
 
-export function readWuyun(
-  read: RatingCellReader,
-  ratingSheet: string,
-  scoreCell: string,
-  emptyScoreCell: string,
-): WuyunResult {
+export function readWuyun(read: RatingCellReader, ratingSheet: string, setIndex: 0 | 1): WuyunResult {
+  const cell = (a1: string): Scalar => read(ratingSheet, a1)
+  const { from, to, toggleCols, scoreCols } = WUYUN_SCORE_RANGE
+  let score = 0
+  for (let row = from; row <= to; row += 1) {
+    if (text(cell(`${toggleCols[setIndex]}${row}`)) === '有') {
+      const value = cell(`${scoreCols[setIndex]}${row}`)
+      if (typeof value === 'number') score += value
+    }
+  }
+  const defs = wuyunItems(setIndex)
   return {
-    score: num(read(ratingSheet, scoreCell)),
-    emptyScore: num(read(ratingSheet, emptyScoreCell)),
-    damage: buildItems(read, ratingSheet, WUYUN_DAMAGE_ITEMS),
-    boost: buildItems(read, ratingSheet, WUYUN_BOOST_ITEMS),
+    score,
+    damage: defs.damage.map((def) => buildItem(cell, def)),
+    boost: defs.boost.map((def) => buildItem(cell, def)),
   }
 }

@@ -1,14 +1,13 @@
-<!-- 武蕴灵窍计算参考：伤害占比类 / 增伤类的开关与数值输入，汇总灵窍评分 -->
+<!-- 武蕴灵窍计算参考（单套）：伤害占比类 / 增伤类的开关与数值输入，汇总该套灵窍评分 -->
 <template>
   <el-card shadow="never" class="wuyun-card">
     <template #header>
       <div class="wuyun-head">
-        <span class="wuyun-title">武蕴灵窍计算</span>
-        <span class="wuyun-hint">两套搭配共用；钩选「有」的项按评分合计为灵窍评分（与评级总分分开显示）</span>
-        <span class="wuyun-sum">
-          灵窍评分 <b>{{ fmtScore(wuyun.score) }}</b>
-          <em>空拆 {{ fmtScore(wuyun.emptyScore) }}</em>
-        </span>
+        <span class="wuyun-title">{{ title }}</span>
+        <span class="wuyun-hint">钩选「有」的项按评分合计为灵窍评分（口径同原表，不含思无绝/缉踪追影）</span>
+        <span class="wuyun-sum"
+          >灵窍评分 <b>{{ fmtScore(wuyun.score) }}</b></span
+        >
       </div>
     </template>
 
@@ -49,7 +48,6 @@
               <span class="wy-row__label">{{ row.label || '—' }}</span>
               <span class="wy-row__exp">{{ fmtPercent(row.expected) }}</span>
               <span class="wy-row__score">{{ fmtScore(row.score) }}</span>
-              <span class="wy-row__empty">{{ row.emptyScore != null ? `空拆 ${fmtScore(row.emptyScore)}` : '' }}</span>
             </div>
           </div>
         </div>
@@ -66,7 +64,7 @@ import { fmtPercent, fmtScore } from './format'
 
 const toggles = defineModel<Record<string, string>>('toggles', { required: true })
 const numbers = defineModel<Record<string, number>>('numbers', { required: true })
-const props = defineProps<{ wuyun: WuyunResult }>()
+const props = defineProps<{ title: string; wuyun: WuyunResult }>()
 
 const groups = computed(() => [
   { title: '伤害占比类', items: props.wuyun.damage },
@@ -90,25 +88,24 @@ function onNumber(inp: WuyunInputResult, value?: number | null) {
 
 <style scoped>
 .wuyun-card {
-  margin-bottom: 16px;
   border: 1px solid var(--edge-soft);
 }
 
 .wuyun-card :deep(.el-card__header) {
-  padding: 10px 18px;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--edge-soft);
   background: var(--ink-bg-cream);
 }
 
 .wuyun-card :deep(.el-card__body) {
-  padding: 12px 18px 16px;
+  padding: 10px 16px 14px;
 }
 
 .wuyun-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 14px;
+  gap: 4px 12px;
 }
 
 .wuyun-title {
@@ -120,7 +117,7 @@ function onNumber(inp: WuyunInputResult, value?: number | null) {
 }
 
 .wuyun-hint {
-  flex: 1 1 260px;
+  flex: 1 1 220px;
   font-size: 11.5px;
   color: var(--ink-400);
 }
@@ -136,12 +133,6 @@ function onNumber(inp: WuyunInputResult, value?: number | null) {
   color: var(--gold-700);
 }
 
-.wuyun-sum em {
-  margin-left: 8px;
-  font-style: normal;
-  color: var(--ink-500);
-}
-
 .wy-group-title {
   margin: 6px 0 8px;
   font-size: 12.5px;
@@ -152,12 +143,12 @@ function onNumber(inp: WuyunInputResult, value?: number | null) {
 .wy-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 14px;
+  gap: 8px 10px;
   margin-bottom: 10px;
 }
 
 .wy-item {
-  padding: 8px 10px 6px;
+  padding: 7px 9px 6px;
   border: 1px solid var(--edge-soft);
   border-radius: var(--radius-md);
   background: var(--ink-bg-paper);
@@ -167,7 +158,7 @@ function onNumber(inp: WuyunInputResult, value?: number | null) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .wy-item__name {
@@ -177,27 +168,27 @@ function onNumber(inp: WuyunInputResult, value?: number | null) {
 }
 
 .wy-item__toggle {
-  width: 62px;
+  width: 60px;
   flex-shrink: 0;
 }
 
 .wy-item__inputs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 12px;
+  gap: 4px 8px;
   margin-top: 6px;
 }
 
 .wy-input {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   font-size: 11.5px;
   color: var(--ink-500);
 }
 
 .wy-input__num {
-  width: 66px;
+  width: 58px;
 }
 
 .wy-input__num :deep(.el-input__inner) {
@@ -216,7 +207,7 @@ function onNumber(inp: WuyunInputResult, value?: number | null) {
 
 .wy-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 62px 48px 84px;
+  grid-template-columns: minmax(0, 1fr) 60px 46px;
   align-items: center;
   gap: 6px;
   padding: 1px 0;
@@ -243,15 +234,7 @@ function onNumber(inp: WuyunInputResult, value?: number | null) {
   color: var(--gold-700);
 }
 
-.wy-row__empty {
-  text-align: right;
-  font-family: var(--font-num);
-  font-size: 11px;
-  color: var(--ink-400);
-  white-space: nowrap;
-}
-
-@media (max-width: 900px) {
+@media (max-width: 720px) {
   .wy-grid {
     grid-template-columns: 1fr;
   }

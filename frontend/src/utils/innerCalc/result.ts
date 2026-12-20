@@ -20,7 +20,6 @@ import { readInnerRef, type InnerSkillRow } from './innerRef'
 import { buildOverrides, readLists, type RatingInputs } from './rating'
 import type { Scalar } from './values'
 import { readWuyun, type WuyunResult } from './wuyun'
-import { WUYUN_SCORE_CELLS } from './wuyunLayout'
 
 export type { InnerSkillRow } from './innerRef'
 
@@ -43,6 +42,14 @@ export interface AffixRefRow {
   gain: number
 }
 
+export interface EmptyBreakdown {
+  inner: number
+  heaven: number
+  attack: number
+  defense: number
+  lingyun: number
+}
+
 export interface SetResult {
   total: number
   grade: string
@@ -53,6 +60,7 @@ export interface SetResult {
   lingyunScore: number
   emptyTotal: number
   emptyGrade: string
+  emptyBreakdown: EmptyBreakdown
   innerTotal: number
   lingyunTotal: number
   attackTotal: number
@@ -66,7 +74,6 @@ export interface SetResult {
   attackGains: number[]
   defenseGains: number[]
   wuyunScore: number
-  wuyunEmptyScore: number
   innerRef: InnerSkillRow[]
   heavenRef: HeavenRow[]
 }
@@ -79,9 +86,10 @@ export interface RatingResult {
   avgDefenseGain: number
   grades: { offense: GradeBandRow[]; empty: GradeBandRow[] }
   lists: { classes: string[]; rare: string[]; normal: string[] }
-  wuyun: WuyunResult
+  wuyun: [WuyunResult, WuyunResult]
   version: string
   updatedAt: string
+  variantLabel: string
 }
 
 type CellReader = (sheet: string, a1: string) => Scalar
@@ -94,7 +102,7 @@ function text(v: Scalar): string {
   return typeof v === 'string' ? v : ''
 }
 
-function readSet(read: CellReader, index: number): SetResult {
+function readSet(read: CellReader, index: number, wuyunScore: number): SetResult {
   const cells = SET_CELLS[index]
   const model = index === 0 ? SHEET_BODY : SHEET_COPY
   const rating = (a1: string): Scalar => read(SHEET_RATING, a1)
@@ -102,6 +110,7 @@ function readSet(read: CellReader, index: number): SetResult {
   const defenseFactor = num(rating('W13')) / num(rating('V13'))
   const heavenScores = {} as Record<HeavenKey, number>
   for (const def of HEAVEN_DEFS) heavenScores[def.key] = num(rating(cells.heaven[def.key].score))
+  const { empty } = cells
   return {
     total: num(rating(cells.totals.total)),
     grade: text(rating(cells.totals.grade)),
@@ -110,8 +119,15 @@ function readSet(read: CellReader, index: number): SetResult {
     attackScore: num(rating(cells.totals.attack)),
     defenseScore: num(rating(cells.totals.defense)),
     lingyunScore: num(rating(cells.totals.lingyun)),
-    emptyTotal: num(rating(cells.empty.total)),
-    emptyGrade: text(rating(cells.empty.grade)),
+    emptyTotal: num(rating(empty.total)),
+    emptyGrade: text(rating(empty.grade)),
+    emptyBreakdown: {
+      inner: num(rating(empty.inner)),
+      heaven: num(rating(empty.heaven)),
+      attack: num(rating(empty.attack)),
+      defense: num(rating(empty.defense)),
+      lingyun: num(rating(empty.lingyun)),
+    },
     innerTotal: num(rating(cells.innerTotal)),
     lingyunTotal: num(rating(cells.lingyunTotal)),
     attackTotal: num(rating(cells.attackTotal)),
@@ -127,8 +143,7 @@ function readSet(read: CellReader, index: number): SetResult {
     heavenScores,
     attackGains: cells.attack.map((row) => num(rating(row.score))),
     defenseGains: cells.defense.map((row) => num(rating(row.score)) * defenseFactor),
-    wuyunScore: num(rating(cells.wuyunScore)),
-    wuyunEmptyScore: num(rating(cells.wuyunEmptyScore)),
+    wuyunScore,
     innerRef: readInnerRef(read, model),
     heavenRef: HEAVEN_REF_ROWS.map((row) => ({
       label: text(read(model, `${HEAVEN_REF_COLS.label}${row}`)),
@@ -149,8 +164,9 @@ export function evaluateRating(book: InnerCalcBook, inputs: RatingInputs): Ratin
       note: idx === 0 ? '' : text(rating(`${cfg.note}${row}`)),
       desc: text(rating(`${cfg.desc}${row}`)),
     }))
+  const wuyun: [WuyunResult, WuyunResult] = [readWuyun(read, SHEET_RATING, 0), readWuyun(read, SHEET_RATING, 1)]
   return {
-    sets: [readSet(read, 0), readSet(read, 1)],
+    sets: [readSet(read, 0, wuyun[0].score), readSet(read, 1, wuyun[1].score)],
     affixRef: AFFIX_REF_ROWS.map((row) => ({
       name: text(rating(row.name)),
       full: num(rating(row.full)),
@@ -165,8 +181,9 @@ export function evaluateRating(book: InnerCalcBook, inputs: RatingInputs): Ratin
     avgDefenseGain: num(rating(AVG_DEFENSE_GAIN_CELL)),
     grades: { offense: buildBands(GRADE_CELLS.offense), empty: buildBands(GRADE_CELLS.empty) },
     lists: readLists(session),
-    wuyun: readWuyun(read, SHEET_RATING, WUYUN_SCORE_CELLS.score, WUYUN_SCORE_CELLS.emptyScore),
+    wuyun,
     version: book.pack.meta.version,
     updatedAt: book.pack.meta.updatedAt,
+    variantLabel: book.pack.meta.variantLabel ?? '',
   }
 }
