@@ -21,7 +21,7 @@ export const INNER_CALC_VARIANTS: Array<{ key: InnerCalcVariant; label: string }
 export const innerCalcBook = innerCalcBooks.regular
 
 export function createDefaultInputs(book: InnerCalcBook = innerCalcBook): RatingInputs {
-  return readDefaultInputs(book.session())
+  return readDefaultInputs(book.session(), book.pack.meta.variant)
 }
 
 export function calculateRating(inputs: RatingInputs, book: InnerCalcBook = innerCalcBook): RatingResult {
@@ -30,7 +30,7 @@ export function calculateRating(inputs: RatingInputs, book: InnerCalcBook = inne
 
 export { InnerCalcBook, evaluateRating }
 export type { InnerCalcPack, InnerCalcPackMeta } from './types'
-export type { RatingInputs, SetInputs, SlotInput } from './rating'
+export type { RatingInputs, RatingLists, SetInputs, SlotInput } from './rating'
 export type {
   RatingResult,
   SetResult,
@@ -43,3 +43,38 @@ export type {
 export { HEAVEN_DEFS, AFFIX_LABELS, DEFENSE_LABELS, SET_CELLS, type HeavenKey } from './layout'
 export { WUYUN_TOGGLE_OPTIONS } from './wuyunLayout'
 export type { WuyunResult, WuyunItemResult, WuyunRowResult, WuyunInputResult } from './wuyun'
+export {
+  SET_GROUPS,
+  SHARED_GROUPS,
+  type AdvancedInputs,
+  type FieldValue,
+  type ModelFieldDef,
+  type ModelGroupDef,
+} from './advanced'
+export {
+  EQUIPMENT_SLOTS,
+  type EquipmentChoice,
+  type EquipmentInputs,
+  type EquipmentResult,
+  type EquipmentSlotDef,
+} from './equipment'
+export {
+  PVP_ATTACKER_FIELDS,
+  PVP_GAIN_FIELDS,
+  PVP_MEAN_ATTACKER_FIELDS,
+  PVP_MEAN_DEFENDER_FIELDS,
+  PVP_MODIFIER_FIELDS,
+  PVP_TARGET_FIELDS,
+  type PvpFieldDef,
+  type PvpInputs,
+  type PvpResult,
+} from './pvp'
+export {
+  TRIAL_FIELDS,
+  trialCells,
+  trialEquivalents,
+  type TrialEquivalent,
+  type TrialFieldDef,
+  type TrialFieldKey,
+  type TrialInputs,
+} from './trial'
