@@ -24,6 +24,9 @@ export interface InnerCalcPackMeta {
   updatedAt: string
   title: string
   sourceFile: string
+  /** 版本分支键（regular / chaoguang）与展示名（常规版 / 潮光特供版） */
+  variant?: string
+  variantLabel?: string
 }
 
 export interface InnerCalcPack {

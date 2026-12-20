@@ -1,6 +1,6 @@
 /**
  * 内功评级页组件测试：真实挂载页面（Element Plus 全量插件），
- * 验证默认评分渲染、改词条数值后实时重算、恢复默认按钮。
+ * 验证版本切换、默认评分渲染、改词条数值后实时重算、恢复默认按钮与武蕴灵窍联动。
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import ElementPlus from 'element-plus'
@@ -31,6 +31,14 @@ async function typeInto(input: HTMLInputElement, value: string) {
   await flushPromises()
 }
 
+async function switchVariant(value: string) {
+  const radios = Array.from(document.body.querySelectorAll<HTMLInputElement>('input[type="radio"]'))
+  const radio = radios.find((r) => r.value === value)
+  if (!radio) throw new Error(`未找到版本单选框 ${value}`)
+  radio.click()
+  await flushPromises()
+}
+
 afterEach(() => {
   wrapper?.unmount()
   wrapper = undefined
@@ -38,20 +46,45 @@ afterEach(() => {
 })
 
 describe('InnerCalcView', () => {
-  it('渲染标题、版本号与默认两套评分', async () => {
+  it('渲染版本切换、默认常规版评分与两套武蕴灵窍区块', async () => {
     mountView()
     await flushPromises()
     const text = document.body.textContent || ''
     expect(text).toContain('内功评级')
-    expect(text).toContain('v4.2.2.1')
-    expect(text).toContain('8,117')
-    expect(text).toContain('7,038')
-    expect(text).toContain('拆之巅、傲世间')
+    expect(text).toContain('v4.2.2.2')
+    expect(text).toContain('常规版')
+    expect(text).toContain('潮光特供版')
+    expect(text).toContain('6,701')
+    expect(text).toContain('6,811')
+    expect(text).toContain('5,499')
+    expect(text).toContain('6,383')
+    expect(text).toContain('盼之吧没开玩笑')
+    expect(text).toContain('饮水机管理员')
     expect(text).toContain('空拆评分')
-    expect(text).toContain('武蕴灵窍计算')
-    expect(text).toContain('2,777')
-    expect(text).toContain('2,040')
+    expect(text).toContain('武蕴灵窍')
     expect(text).toContain('怒浪惊涛（纯对单）')
+    expect(document.body.querySelectorAll('.wuyun-card')).toHaveLength(2)
+  })
+
+  it('切换到潮光特供版后按该版默认重算（第一套抗拆、第二套空拆）', async () => {
+    mountView()
+    await flushPromises()
+    await switchVariant('chaoguang')
+    const text = document.body.textContent || ''
+    expect(text).toContain('潮光特供版')
+    expect(text).toContain('7,448')
+    expect(text).toContain('合格塔兵')
+    expect(text).toContain('6,247')
+    expect(text).toContain('3,000')
+    expect(text).toContain('第二套 · 空拆评分')
+    expect(text).not.toContain('6,701')
+    expect(text).not.toContain('6,811')
+
+    await switchVariant('regular')
+    const back = document.body.textContent || ''
+    expect(back).toContain('6,701')
+    expect(back).toContain('6,811')
+    expect(back).not.toContain('7,448')
   })
 
   it('修改第一套攻击词条数值后，页面评分实时重算', async () => {
@@ -61,8 +94,8 @@ describe('InnerCalcView', () => {
     expect(inputs.length).toBeGreaterThanOrEqual(18)
     await typeInto(inputs[0], '600')
     const text = document.body.textContent || ''
-    expect(text).toContain('8,862')
-    expect(text).not.toContain('8,117')
+    expect(text).toContain('8,069')
+    expect(text).not.toContain('6,701')
   })
 
   it('「恢复表内默认」把修改过的输入还原', async () => {
@@ -70,7 +103,7 @@ describe('InnerCalcView', () => {
     await flushPromises()
     const inputs = Array.from(document.body.querySelectorAll<HTMLInputElement>('.affix-row__input input'))
     await typeInto(inputs[0], '600')
-    expect(document.body.textContent || '').toContain('8,862')
+    expect(document.body.textContent || '').toContain('8,069')
 
     const resetBtn = Array.from(document.body.querySelectorAll('button')).find((b) =>
       (b.textContent || '').includes('恢复表内默认'),
@@ -79,21 +112,23 @@ describe('InnerCalcView', () => {
     resetBtn.click()
     await flushPromises()
     const text = document.body.textContent || ''
-    expect(text).toContain('8,117')
-    expect(text).not.toContain('8,862')
+    expect(text).toContain('6,701')
+    expect(text).not.toContain('8,069')
   })
 
-  it('修改武蕴灵窍消耗点后，灵窍与增伤类评分实时更新', async () => {
+  it('修改第一套武蕴灵窍消耗点后，该套增伤类评分实时更新', async () => {
     mountView()
     await flushPromises()
-    const wyInputs = Array.from(document.body.querySelectorAll<HTMLInputElement>('.wy-input__num input'))
-    expect(wyInputs.length).toBe(19)
-    const points = wyInputs.find((el) => el.value === '78')
-    if (!points) throw new Error('未找到「武蕴点」输入框（默认 78）')
+    const cards = Array.from(document.body.querySelectorAll('.wuyun-card'))
+    expect(cards).toHaveLength(2)
+    const wyInputs = Array.from(cards[0].querySelectorAll<HTMLInputElement>('.wy-input__num input'))
+    expect(wyInputs).toHaveLength(20)
+    const points = wyInputs.find((el) => el.value === '86')
+    if (!points) throw new Error('未找到「武蕴点」输入框（默认 86）')
     await typeInto(points, '100')
     const text = document.body.textContent || ''
-    // 每点 +0.1% → 100 点得 1,000 分；百战魂受 1+G67+G68 稀释：842 → 835
+    // 每点 +0.1% → 100 点得 1,000 分；百战魂受 1+G68+G69 稀释（默认 686 → 683）
     expect(text).toContain('1,000')
-    expect(text).toContain('835')
+    expect(text).toContain('683')
   })
 })

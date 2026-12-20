@@ -109,7 +109,8 @@ const VLOOKUP: Builtin = (args) => {
     }
   } else {
     const key = toNumber(lookup)
-    if (isError(key)) return key
+    // Excel 近似匹配遇到文本键（如 "/"）在数值列中查无结果得 #N/A
+    if (isError(key)) return ERR.na()
     for (let i = 0; i < rows.length; i += 1) {
       const cell = rows[i]?.[0] ?? null
       if (typeof cell === 'number' && cell <= key) found = i

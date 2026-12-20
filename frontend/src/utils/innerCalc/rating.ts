@@ -22,9 +22,9 @@ export interface RatingInputs {
   duration: number
   morale: number
   sets: [SetInputs, SetInputs]
-  /** 武蕴灵窍开关（键为单元格地址如 C43，值 有/无） */
+  /** 武蕴灵窍开关（键为单元格地址如 C44 / K44，值 有/无） */
   wuyunToggles: Record<string, string>
-  /** 武蕴灵窍数值（键为单元格地址如 D43 / C67） */
+  /** 武蕴灵窍数值（键为单元格地址如 D44 / C68） */
   wuyunNumbers: Record<string, number>
 }
 

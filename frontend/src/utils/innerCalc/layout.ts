@@ -1,4 +1,4 @@
-/** 内功评级计算器：Excel 单元格坐标映射（对应 4.2.2.1 表结构；表改版时同步调整）。 */
+/** 内功评级计算器：Excel 单元格坐标映射（对应 4.2.2.2 表结构；表改版时同步调整）。 */
 
 export const SHEET_RATING = '内功评级计算器'
 export const SHEET_BODY = '计算器主体'
@@ -27,7 +27,7 @@ export interface SetCells {
   attack: AffixRowCells[]
   defense: AffixRowCells[]
   totals: Record<'inner' | 'heaven' | 'attack' | 'defense' | 'lingyun' | 'total' | 'grade', string>
-  empty: Record<'inner' | 'heaven' | 'attack' | 'lingyun' | 'total' | 'grade', string>
+  empty: Record<'inner' | 'heaven' | 'attack' | 'defense' | 'lingyun' | 'total' | 'grade', string>
   innerTotal: string
   lingyunTotal: string
   effect: string
@@ -36,8 +36,6 @@ export interface SetCells {
   defenseTotal: string
   attackAvg: string
   defenseAvg: string
-  wuyunScore: string
-  wuyunEmptyScore: string
 }
 
 export const HEAVEN_DEFS: Array<{ key: HeavenKey; label: string; options: string[] }> = [
@@ -91,7 +89,7 @@ export const SET_CELLS: [SetCells, SetCells] = [
     attack: affixRows([17, 18, 19, 20, 21, 22, 23, 24, 25], 'O', AFFIX_LABELS, 'Q'),
     defense: affixRows([17, 18, 19, 20, 21, 22, 23, 24, 25], 'S', DEFENSE_LABELS, 'U'),
     totals: { inner: 'P7', heaven: 'Q7', attack: 'R7', defense: 'S7', lingyun: 'T7', total: 'L7', grade: 'N7' },
-    empty: { inner: 'P11', heaven: 'Q11', attack: 'R11', lingyun: 'T11', total: 'L11', grade: 'N11' },
+    empty: { inner: 'P11', heaven: 'Q11', attack: 'R11', defense: 'S11', lingyun: 'T11', total: 'L11', grade: 'N11' },
     innerTotal: 'G26',
     lingyunTotal: 'H26',
     effect: 'J26',
@@ -100,8 +98,6 @@ export const SET_CELLS: [SetCells, SetCells] = [
     defenseTotal: 'U26',
     attackAvg: 'P27',
     defenseAvg: 'T27',
-    wuyunScore: 'J7',
-    wuyunEmptyScore: 'J11',
   },
   {
     heaven: {
@@ -115,7 +111,7 @@ export const SET_CELLS: [SetCells, SetCells] = [
     attack: affixRows([31, 32, 33, 34, 35, 36, 37, 38, 39], 'O', AFFIX_LABELS, 'Q'),
     defense: affixRows([31, 32, 33, 34, 35, 36, 37, 38, 39], 'S', DEFENSE_LABELS, 'U'),
     totals: { inner: 'P8', heaven: 'Q8', attack: 'R8', defense: 'S8', lingyun: 'T8', total: 'L8', grade: 'N8' },
-    empty: { inner: 'P12', heaven: 'Q12', attack: 'R12', lingyun: 'T12', total: 'L12', grade: 'N12' },
+    empty: { inner: 'P12', heaven: 'Q12', attack: 'R12', defense: 'S12', lingyun: 'T12', total: 'L12', grade: 'N12' },
     innerTotal: 'G39',
     lingyunTotal: 'H39',
     effect: 'J39',
@@ -124,8 +120,6 @@ export const SET_CELLS: [SetCells, SetCells] = [
     defenseTotal: 'U40',
     attackAvg: 'P41',
     defenseAvg: 'T41',
-    wuyunScore: 'J8',
-    wuyunEmptyScore: 'J12',
   },
 ]
 
@@ -160,7 +154,11 @@ export const INNER_REF_COLS = { group: 'G', name: 'H', share: 'I', gain: 'J', li
 export const HEAVEN_REF_ROWS = Array.from({ length: 12 }, (_, i) => 43 + i)
 export const HEAVEN_REF_COLS = { label: 'N', value: 'O', gain: 'P' } as const
 
-export const INPUT_CELLS = { className: '计算器主体!B3', duration: '内功评级计算器!R3', morale: '内功评级计算器!R4' }
+export const INPUT_CELLS = {
+  className: '内功评级计算器!K4',
+  duration: '内功评级计算器!R3',
+  morale: '内功评级计算器!R4',
+}
 export const LIST_CELLS = {
   classes: { sheet: SHEET_DB, col: 'A', from: 2, to: 19 },
   rare: { sheet: SHEET_DB, col: 'G', from: 2, to: 6 },

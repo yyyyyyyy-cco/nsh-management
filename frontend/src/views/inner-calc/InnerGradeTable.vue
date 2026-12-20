@@ -4,7 +4,7 @@
     <div class="grade-current">
       <p v-for="(s, i) in sets" :key="i">
         <b>{{ i === 0 ? '第一套' : '第二套' }}</b>
-        抗拆 {{ fmtScore(s.total) }}（{{ s.grade }}） · 空拆 {{ fmtScore(s.emptyTotal) }}（{{ s.emptyGrade }}）
+        {{ summaryOf(s) }}
       </p>
     </div>
     <div class="grade-grid">
@@ -54,6 +54,13 @@ const tables = computed(() => [
 function fmtNote(band: GradeBandRow): string {
   const parts = [band.note, band.desc && band.desc !== band.name ? band.desc : ''].filter(Boolean)
   return parts.join(' · ') || '—'
+}
+
+/** 潮光特供版只算第一套抗拆 / 第二套空拆，另一视角评分单元格为 "/"，显示时跳过 */
+function summaryOf(set: SetResult): string {
+  const part = (label: string, score: number, grade: string) =>
+    Number.isFinite(score) ? `${label} ${fmtScore(score)}（${grade || '—'}）` : ''
+  return [part('抗拆', set.total, set.grade), part('空拆', set.emptyTotal, set.emptyGrade)].filter(Boolean).join(' · ')
 }
 </script>
 

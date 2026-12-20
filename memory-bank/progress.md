@@ -59,7 +59,7 @@ nsh-management/
 │   │   ├── stores/            # Pinia（auth）
 │   │   ├── styles/            # 浅色雅金风主题（theme.css 令牌 / element-plus.css 组件 / index.css 入口）
 │   │   ├── types/             # TS 类型定义（attendance/auth/config/lineup/matchData/member/memberArchive/recording/schedule）
-│   │   ├── utils/             # 工具函数（constants/profession/scheduleSort/attendance/passwordForm/innerCalc；innerCalc 为内功评级 Excel 公式引擎与评级门面，含 formula/innerCalc/rating *.spec.ts 单测）
+│   │   ├── utils/             # 工具函数（constants/profession/scheduleSort/attendance/passwordForm/innerCalc；innerCalc 为内功评级 Excel 公式引擎与评级门面，含 formula/innerCalc/rating/wuyun *.spec.ts 单测）
 │   │   └── views/             # 页面
 │   │       ├── HomeView.vue           # 首页仪表盘（壳）+ home/ 卡片组件（HomeWelcome/HomeTodayBanner/HomeStatCards/HomeRecentSchedules/HomeProfessionOverview/HomeAttendanceRanking/HomeQuickActions + home-shared.css）
 │   │       ├── LoginView.vue          # 登录页（含锁定倒计时）
@@ -150,7 +150,7 @@ nsh-management/
 | 个人战绩页面 | src/views/member + src/components/my-stats | 玩家搜索/单局明细/概览（按游戏 ID 聚合，支持合并经审核确认的新旧 ID；冲突时仅查此 ID）；管理员菜单入口开放，同组件复用于成员详情页；命中成员可跳转成员详情（仅管理员） | ✅ 已完成 |
 | 游戏 ID 改名页面 | src/views/member/GameIdChangeView + src/components/members（GameIdRequestForm/GameIdRequestHistory/GameIdReviewPanel/GameIdReviewDialog） | 帮众提交改名申请与查看记录；管理员在常驻库「改名审核」Tab 通过/驳回 | ✅ 已完成 |
 | 系统日志页面 | src/views/logs | 审计日志筛选/分页/清理（开发者） | ✅ 已完成 |
-| 内功评级页面 | src/views/inner-calc + src/utils/innerCalc + scripts/extract_inner_skill_calc.py | 拆塔内功计算器网页版（首版内功评级核心）：两套搭配评分/评级/空拆、武蕴灵窍计算、内功收益查询、周天收益参考、词条满值收益、评级区间；Excel 公式图引擎（数据包 v4.2.2.1，登录后全角色可用；不含装备换装对比与 pvp 简略计算，不保存搭配） | ✅ 已完成 |
+| 内功评级页面 | src/views/inner-calc + src/utils/innerCalc + scripts/extract_inner_skill_calc.py | 拆塔内功计算器网页版：常规版/潮光特供版两版切换、两套搭配评分/评级/空拆、两套独立武蕴灵窍计算、内功收益查询、周天收益参考、词条满值收益、评级区间；Excel 公式图引擎（数据包 v4.2.2.2-regular / v4.2.2.2-chaoguang，登录后全角色可用；不含装备换装对比与 pvp 简略计算，不保存搭配） | ✅ 已完成 |
 | 使用指南 | src/components/guide | 顶栏「?」入口 + 弹窗（快速上手/功能说明/常见问题/角色差异；内容按登录角色过滤；≤768px 全屏） | ✅ 已完成 |
 | 样式系统 | src/styles/ | 浅色雅金风主题（theme.css + element-plus.css + index.css） | ✅ 已完成 |
 
@@ -644,3 +644,4 @@ nsh-management/
 | 2026-12-15 | 内功评级追加「武蕴灵窍计算」（用户需求）：①抽取脚本目标扩充武蕴灵窍区块（内功评级计算器第 41-68 行 + J7/J8/J11/J12），数据包增至 1412 个非空单元格；求值器新增 SUMIF；②引擎新增武蕴灵窍输入（10 个有/无开关 + 19 个数值格）与结果结构（伤害占比类 5 项、增伤类 8 项、灵窍评分/空拆灵窍评分）；③页面新增 InnerWuyunPanel 面板（开关/数值实时重算），结果卡新增灵窍评分行；④测试 +3（灵窍评分 2777/2040、开关联动、武蕴点稀释），vitest 114 passed / 13 文件；eslint、vue-tsc + vite build、prettier、check_file_length 通过；口径说明：灵窍评分沿用表内 SUMIF 范围到第 63 行（思无绝/缉踪追影不在合计区间） | 内功评级、前端、数据脚本 |
 | 2026-12-15 | 使用指南收录「内功评级」（用户询问使用指引）：`pageGuides/homeSystem.ts` 新增内功评级页面详解（含「打开该页面」跳转），`guideContent.ts` 快速上手三角色各补一步、角色差异表新增内功评级行、常见问题新增分数与表内旧缓存差异说明；页面详解覆盖 13 个页面；验证：eslint、vitest 114 passed / 13 文件、vue-tsc + vite build、prettier 通过 | 使用指南、内功评级、前端 |
 | 2026-12-15 | 代码与表格核对修复（用户要求）：①用抽取脚本从原始 Excel 重建数据包/fixture 与仓库版本逐项比对完全一致（1412 个非空单元格、830 条公式、581 个常量；函数 IF/ROUND/IFERROR/VLOOKUP/SUM/XLOOKUP/IFS/COUNTIF/SUMIF/MAX/EXP/AVERAGE/LN 全部被引擎支持，7 个 LAMBDA 定义完整；页面布局地址、词条标签、下拉列表与 Excel 逐项一致；63 个旧缓存根单元格用公式独立复算确认与缓存不符）；②修复「第二套基准」内功收益查询土属性分组名为空（副本表分组标签锚点在 G39，改为分组内取首个非空标签 + 抽取两表 G 列 21-40 行）；③组件测试补武蕴灵窍输入联动用例；④数据包目录 `data/` 改名 `packs/`（原被 `.gitignore` 的 `data/` 规则忽略、从未入库导致全新克隆/CI 缺文件），抽取脚本与引用同步；验证：vitest 115 passed / 13 文件、eslint、vue-tsc + vite build、prettier、check_file_length 通过 | 内功评级、前端、数据脚本 |
+| 2026-12-20 | 内功计算器升级 4.2.2.2 并支持两版（用户提供 12.16 常规版 / 潮光特供版 Excel）：①抽取脚本支持 `--variant regular\|chaoguang` 与工作表前缀归一化（潮光版「计算器主体(抗拆）」「计算器副本（空拆）」→ 计算器主体/计算器副本，公式内引用同步改写），目标区改为第 42-70 行两套武蕴区块并补 K4 职业格；两版数据包各 1586 格（常规版 945 公式 / 潮光版 948 公式），对拍 Excel 缓存逐格一致（stale 0）；②求值器 VLOOKUP 近似匹配文本键改为返回 #N/A（对齐 Excel 语义，潮光版 N8/N11）；③评级门面重做武蕴：两套独立面板（每套 20 个输入、11 个开关，灵窍评分按套 SUMIF 口径 C44:C64 / K44:K64）、结果卡支持抗拆/空拆主视角与空拆分项，潮光版第一套仅抗拆、第二套仅空拆，职业改为覆写 K4（两模型 B3 引用）；④页面新增版本切换（常规版/潮光特供版）、武蕴面板移入各套列；使用指南同步；⑤测试重写：两版对拍 + 评级门面 + 武蕴灵窍（新增 `wuyun.spec.ts`）+ 页面组件（版本切换/灵窍两套独立），vitest 122 passed / 14 文件；eslint、vue-tsc + vite build、prettier、check_file_length 通过 | 内功评级、前端、数据脚本 |
